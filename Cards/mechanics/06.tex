@@ -1,0 +1,23 @@
+\cardhead{6}{Закони Ньютона}{т.\,1, §\,2.1–2.2, 2.4–2.5, с.\,32–44}
+\begin{minipage}[t]{0.64\linewidth}\raggedright
+\lbl{I закон (інерції)}{тіло зберігає стан спокою або прямолінійного і рівномірного руху, якщо взаємодії з боку інших тіл не змушують його змінити цей стан.}
+\lbl{Інерціальна система}{відносно неї вільне тіло рухається рівномірно і прямолінійно; I закон постулює її існування (геліоцентрична).}
+\lbl{III закон}{сили взаємодії двох матеріальних точок рівні за модулем, протилежно напрямлені і діють уздовж прямої, що їх сполучає; прикладені до \textbf{різних} тіл.}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.33\linewidth}\vspace{0mm}\centering
+\begin{tikzpicture}[scale=0.5,>={Stealth[length=1.4mm]}]
+  \draw[gray,densely dashed] (0,0) -- (3.6,0);
+  \draw[->,thick,red!70!black] (0,0) -- (1.2,0) node[above,font=\cardsmall] {$\vec F_1$};
+  \draw[->,thick,red!70!black] (3.6,0) -- (2.4,0) node[above,font=\cardsmall] {$\vec F_2$};
+  \fill[accent] (0,0) circle (0.18) node[below=2pt,font=\cardsmall] {1};
+  \fill[accent] (3.6,0) circle (0.18) node[below=2pt,font=\cardsmall] {2};
+  \node[font=\cardsmall,align=center] at (1.8,-1.25) {$\vec F_1$ діє на 1, $\vec F_2$ — на 2;\\сили однієї природи,\\не зрівноважують одна одну};
+\end{tikzpicture}
+\end{minipage}
+\vspace{0.6mm}
+\mainf{$\dfrac{d\vec p}{dt} = \dfrac{d}{dt}(m\vec v) = \vec F\ (2.7),\qquad m\vec a = \vec F\ (2.8),\qquad \vec F_1 = -\vec F_2\ (2.18)$}
+\lbl{II закон}{в інерціальній системі похідна від імпульсу точки за часом дорівнює силі, що діє на цю точку; (2.8) — при сталій $m$ ($v \ll c$). 1 Н = 1 кг·м/с².}
+\lbl{Імпульс сили}{$\int\vec F\,dt$: зміна імпульсу $\Delta\vec p$ дорівнює йому (2.11); стала сила: $\Delta\vec p = \vec F\Delta t$ (2.12); $\vec F = 0 \Rightarrow \vec p = \text{const}$ (2.14).}
+\lbl{Межі}{$v \ll c$; для мікрочастинок — квантова механіка: $\Delta x\,m\Delta v_x \ge h/2\pi$ (2.1).}
+\sect{Позначення}
+\sym{$\vec p = m\vec v$}{імпульс, кг·м/с}\sym{$\vec F$}{рівнодійна сила, Н}\sym{$m$}{маса, кг}\sym{$\vec a$}{прискорення, м/с²}\sym{$v, c$}{швидкість тіла і світла}\sym{$t$}{час, с}\sym{$h$}{стала Планка, Дж·с}

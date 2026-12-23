@@ -1,0 +1,27 @@
+\cardhead{14–16}{Моменти сил}{т.\,1, §§\,2.9, 4.3, 4.5, с.\,57–60, 96, 103–105}
+\begin{minipage}[t]{0.6\linewidth}\raggedright
+\lbl{Момент сили відносно точки O}{осьовий вектор, що дорівнює векторному добутку радіуса-вектора точки прикладання сили на вектор сили; $\perp$ площині $\vec r$, $\vec F$.}
+\lbl{Відносно осі}{проєкція $\vec M$ на вісь (не вектор): лише $[\vec r_\perp\vec F_\perp]$; $\ne 0$, лише якщо лінія дії і вісь не в одній площині; $dL_z/dt = M_z$ (2.49).}
+\lbl{Пара сил}{дві рівні за модулем, паралельні, протилежно напрямлені сили, лінії дії яких не збігаються; рівнодійною не замінити.}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.37\linewidth}\vspace{-0.5mm}\centering
+\begin{tikzpicture}[scale=0.55,>={Stealth[length=1.4mm]}]
+  \coordinate (O) at (0,0); \coordinate (A) at (2.4,0.4); \coordinate (H) at (1.476,-0.985);
+  \draw[gray,densely dashed] ($(H)+(-0.17,-0.25)$) -- ($(A)+(1.1,1.65)$);
+  \fill (O) circle (0.06) node[left,font=\cardsmall] {O};
+  \draw[->,thick] (O) -- (A) node[pos=0.55,above,font=\cardsmall] {$\vec r$};
+  \draw[gray,densely dotted] (A) -- ($(A)!0.35!($(A)+(A)-(O)$)$);
+  \draw[gray] ($(A)+(0.32,0.053)$) arc (9.5:56.3:0.32);
+  \node[font=\cardsmall] at ($(A)+(0.55,0.28)$) {$\alpha$};
+  \draw[->,thick,red!70!black] (A) -- ++(0.8,1.2) node[left,font=\cardsmall] {$\vec F$};
+  \draw[accent,thick] (O) -- (H) node[pos=0.5,below left=-1pt,font=\cardsmall] {$l$};
+  \draw[gray] ($(H)+(-0.17,0.11)$) -- ++(0.11,0.17) -- ++(0.17,-0.11);
+  \node[font=\cardsmall,align=center] at (0.4,1.75) {$M = rF\sin\alpha = Fl$\\[-0.5mm]{\color{black!60}(не з книги)}};
+\end{tikzpicture}
+\end{minipage}
+\vspace{0.5mm}
+\mainf{$\vec M = [\vec r\vec F]\ (2.45),\qquad \text{пара: } \vec M = [\vec r_{12}\vec F]\ (4.39),\quad M = Fl\ (4.35)$}
+\lbl{Звідки}{сили, лінії дії яких перетинаються в одній точці: $\vec M = \sum[\vec r\vec F_i] = [\vec r\vec F]$ (2.46). Пара: $[\vec r_1\vec F_1] + [\vec r_2\vec F_2]$, $\vec F_1 = -\vec F_2$ $\Rightarrow$ (4.39), від O не залежить; пара намагається обертати тіло навколо осі через центр мас, $\perp$ площині пари.}
+\lbl{Рівновага тіла}{$\sum\vec F_k = 0;\ \sum\vec M_k = 0$ (4.40) — необхідні, але недостатні (ще кінетична енергія $= 0$).}
+\sect{Позначення}
+\sym{$\vec M$}{момент сили, Н·м}\sym{$\vec r$}{з O до точки прикладання, м}\sym{$F$}{сила, Н (у парі $F = F_2$)}\sym{$l$}{плече пари, м}\sym{$\alpha$}{кут між $\vec r$ і $\vec F$}\sym{$\vec r_{12}$}{від $\vec F_1$ до $\vec F_2$}\sym{$L_z, M_z$}{моменти відносно осі}

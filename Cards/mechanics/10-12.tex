@@ -1,0 +1,25 @@
+\cardhead{10–12}{Робота, енергія, потужність}{т.\,1, §§\,3.1–3.4, с.\,63–75}
+\begin{minipage}[t]{0.62\linewidth}\raggedright
+\lbl{Енергія}{кількісна міра руху і взаємодії всіх видів матерії; \textbf{робота} — одна з форм її передачі.}
+\lbl{Кінетична енергія}{міра механічного руху: $W = \frac{mv^2}{2} = \frac{p^2}{2m}$ (3.12).}
+\lbl{Потенціальна енергія}{частина механічної енергії, що визначається конфігурацією системи і характером сил взаємодії (з точністю до сталої).}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.35\linewidth}\vspace{-0.5mm}\raggedright
+{\centering\begin{tikzpicture}[scale=0.4,>={Stealth[length=1.4mm]}]
+  \fill[accent!18] (0.9,0) -- plot[domain=0.9:3.3,samples=20] (\x,{0.6+0.9*sin(deg(\x))+0.2*\x}) -- (3.3,0) -- cycle;
+  \draw[->,gray] (0,0) -- (4.2,0) node[above left,font=\cardsmall] {$s$};
+  \draw[->,gray] (0,0) -- (0,2.4) node[below left,font=\cardsmall] {$F_r$};
+  \draw[thick,accent] plot[domain=0.2:3.8,samples=30] (\x,{0.6+0.9*sin(deg(\x))+0.2*\x});
+  \node[font=\cardsmall] at (0.9,-0.3) {$s_1$}; \node[font=\cardsmall] at (3.3,-0.3) {$s_2$};
+  \node[font=\cardsmall,accent] at (2.1,0.6) {$A$};
+\end{tikzpicture}\par
+{\cardsmall робота — площа під $F_r(s)$}\par}\vspace{0.3mm}
+\lbl{Консерв. сили}{робота не залежить від форми шляху; $\oint\vec F d\vec r = 0$ (3.16).}
+\end{minipage}
+\vspace{0.5mm}
+\mainf{$dA = \vec F\,d\vec r = F\cos\alpha\,ds\ (3.1),\quad A = \int_L\vec F\,d\vec r\ (3.3),\quad P = \dfrac{dA}{dt} = \vec F\vec v\ (3.9)$\\[0.8mm]
+$A_{12} = W_2 - W_1\ (3.13),\qquad A_{12} = U_1 - U_2\ (3.17),\qquad \vec F = -\operatorname{grad}U\ (3.23)$}
+\lbl{Звідки}{у (3.3) $\vec F = m\,d\vec v/dt$, $d\vec r = \vec v\,dt$ (3.10) $\Rightarrow$ $m\int v\,dv$ (3.11): робота всіх зовнішніх сил = приріст $W$ точки. Для консервативних $dA = -dU$ (3.19).}
+\lbl{Приклади $U$}{$U = mgh$ ($U = 0$ на поверхні); стержень $U = E\varepsilon^2V/2$ (3.27). Повна: $E = W + U$ (3.25).}
+\sect{Позначення}
+\sym{$A$}{робота, Дж}\sym{$P$}{потужність, Вт}\sym{$\alpha$}{кут між $\vec F$ і $d\vec r$}\sym{$W, U$}{кінетична і потенціальна енергія, Дж}\sym{$F_r$}{проєкція $\vec F$ на $d\vec r$}\sym{$E$}{повна енергія (у 3.27 — модуль пружності, Па)}\sym{$\varepsilon$}{відносна деформація}\sym{$V$}{об'єм стержня}

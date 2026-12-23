@@ -1,0 +1,27 @@
+\cardhead{21}{Кутова швидкість і кутове прискорення}{т.\,1, §\,1.5, с.\,23–27}
+\begin{minipage}[t]{0.6\linewidth}\raggedright
+\lbl{Кутова швидкість}{вектор, що дорівнює похідній від вектора кута повороту за часом.}
+\lbl{Кутове прискорення}{вектор, що дорівнює першій похідній від вектора кутової швидкості (другій — від вектора кута повороту) за часом.}
+\lbl{Осьові вектори}{малий поворот $d\vec\varphi$ (уздовж осі, правий гвинт), $\vec\omega$, $\vec\varepsilon$ — напрям залежить від напряму обертання (полярні: $\vec R$, $\vec v$).}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.37\linewidth}\vspace{-0.5mm}\centering
+\begin{tikzpicture}[scale=0.5,>={Stealth[length=1.4mm]}]
+  \draw[gray,dashed] (0,-0.2) -- (0,2.9);
+  \draw[accent,thick] (0,1.5) ellipse (1.6 and 0.45);
+  \draw[->,very thick] (0,1.5) -- (0,2.7) node[left,font=\cardsmall] {$\vec\omega$};
+  \fill (0,0) circle (0.05) node[left,font=\cardsmall] {O};
+  \coordinate (M) at (1.13,1.18);
+  \draw[->,shorten >=1pt] (0,0) -- (M) node[pos=0.5,right,font=\cardsmall] {$\vec r$};
+  \draw[->,accent,shorten >=1pt] (0,1.5) -- (M) node[pos=0.6,above,font=\cardsmall] {$\vec R$};
+  \draw[->,thick,red!70!black] (M) -- ++(0.9,0.3) node[right,font=\cardsmall] {$\vec v$};
+  \fill (M) circle (0.06);
+  \draw[->,gray] (0.5,1.93) -- (-0.4,1.94);
+\end{tikzpicture}
+\end{minipage}
+\vspace{0.5mm}
+\mainf{$\vec\omega = \dfrac{d\vec\varphi}{dt}\ (1.21),\quad \vec\varepsilon = \dfrac{d\vec\omega}{dt} = \dfrac{d^2\vec\varphi}{dt^2}\ (1.30)$\\[0.6mm]$v = \omega R\ (1.24),\quad a_\tau = \varepsilon R\ (1.32),\quad a_n = \omega^2R$}
+\lbl{Звідки}{дуга $ds = R\,d\varphi$, поділивши на $dt$ $\Rightarrow$ (1.24); векторно $\vec v = [\vec\omega\vec r]$ (1.26), $\vec a_\tau = [\vec\varepsilon\vec r]$ (1.33). $\vec\varepsilon\uparrow\uparrow\vec\omega$ — прискорене обертання, $\uparrow\downarrow$ — сповільнене.}
+\lbl{Рівномірне}{$\omega = \Delta\varphi/\Delta t$ (1.27), $T = 2\pi/\omega$ (1.28), $n = 1/T = \omega/2\pi$ (1.29).}
+\lbl{Рівнозмінне ($\varepsilon = \text{const}$)}{$\omega = \omega_0 + \varepsilon(t - t_0)$ (1.35), $\varphi = \varphi_0 + \omega_0(t - t_0) + \varepsilon(t - t_0)^2/2$ (1.36) — як (1.19)–(1.20).}
+\sect{Позначення}
+\sym{$\varphi$}{кут повороту (кутове переміщення), рад}\sym{$\omega$}{рад/с}\sym{$\varepsilon$}{рад/с²}\sym{$R$}{відстань до осі, м}\sym{$\vec r$}{радіус-вектор точки з O на осі}\sym{$v$}{лінійна швидкість}\sym{$a_\tau, a_n$}{дотичне, нормальне прискорення}\sym{$T$}{період, с}\sym{$n$}{частота обертання, с$^{-1}$}

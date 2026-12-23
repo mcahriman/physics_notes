@@ -1,0 +1,32 @@
+\cardhead{32, 35, 36}{Маятники}{т.\,1, §§\,10.4–10.5, с.\,219–223}
+\begin{minipage}[t]{0.6\linewidth}\raggedright
+\lbl{Математичний маятник}{матеріальна точка, підвішена на невагомій і нерозтяжній нитці, що коливається у вертикальній площині під дією сили тяжіння.}
+\lbl{Фізичний маятник}{тверде тіло, здатне здійснювати коливання навколо нерухомої горизонтальної осі, яка не проходить через центр мас.}
+\lbl{Зведена довжина}{$L = I/(ml)$ (10.33) — довжина мат. маятника з тим самим $T$; $L > l$.}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.37\linewidth}\vspace{-0.5mm}\centering
+\begin{tikzpicture}[scale=0.5,>={Stealth[length=1.4mm]}]
+  \coordinate (O) at (0,0);
+  \coordinate (Cm) at ({1.7*sin(25)},{-1.7*cos(25)});
+  \coordinate (Op) at ({2.6*sin(25)},{-2.6*cos(25)});
+  \draw[fill=soft,draw=accent,rotate=25] (-0.35,0.25) rectangle (0.35,-3.3);
+  \draw[gray,dashed] (O) -- (0,-2.6);
+  \draw[gray] (O) -- (Op);
+  \draw (0,-0.9) arc (-90:-65:0.9); \node[font=\cardsmall] at (-0.25,-1.15) {$\varphi$};
+  \draw[thick,gray] (-0.7,0) -- (0.6,0);
+  \filldraw[fill=white,draw=black] (O) circle (0.08); \node[font=\cardsmall] at (-0.45,0.3) {O};
+  \fill[accent] (Cm) circle (0.07);
+  \node[font=\cardsmall,accent] at ($(Cm)+(0.45,0.15)$) {C};
+  \fill[black] (Op) circle (0.07); \node[font=\cardsmall] at ($(Op)+(0.45,0.1)$) {O$'$};
+  \draw[->,thick,red!70!black] (Cm) -- ++(0,-0.95) node[below,font=\cardsmall] {$m\vec g$};
+  \draw[|<->|,accent] ($(O)+(25:0.85)$) -- ($(Cm)+(25:0.85)$) node[midway,right,font=\cardsmall] {$l$};
+  \draw[|<->|] ($(O)+(25:1.45)$) -- ($(Op)+(25:1.45)$) node[midway,right,font=\cardsmall] {$L$};
+\end{tikzpicture}
+\end{minipage}
+\vspace{0.5mm}
+\mainf{мат.: $T = 2\pi\sqrt{l/g}\ (10.28)$,\qquad фіз.: $T = 2\pi\sqrt{I/(mgl)}\ (10.32)$}
+\lbl{Звідки}{вертальна сила $F = mg\sin\varphi$ (10.25) нелінійна; для малих кутів $\sin\varphi\approx\varphi$: $m\ddot x = -(mg/l)\,x$ (10.27), $k = mg/l$, $T = 2\pi\sqrt{m/k}$ (10.14). Фізичний: $M = I\varepsilon$ $\Rightarrow$ $I\ddot\varphi = -mgl\sin\varphi$ (10.29), $\omega_0^2 = mgl/I$ (з 10.31).}
+\lbl{Центр коливань}{O$'$ на прямій OC на відстані $L$ від O; підвішений в O$'$ маятник має той самий $T$. Крутильний (пр. 10.1): $T = 2\pi\sqrt{I/G}$.}
+\sect{Позначення}
+\sym{$l$}{довжина нитки / від O до C}\sym{$I$}{момент інерції відносно осі O, кг·м²}\sym{$\varphi$}{кут відхилення}\sym{$x$}{зміщення}\sym{$G$}{модуль кручення}\sym{$T$}{період, с}
+\warn{Пит. 36 у програмі = 32.}

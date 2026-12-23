@@ -1,0 +1,30 @@
+\cardhead{4}{Прискорення}{т.\,1, §\,1.4, с.\,18–23}
+\begin{minipage}[t]{0.60\linewidth}\raggedright
+\lbl{Прискорення}{перша похідна від швидкості (друга — від $\vec r$) за часом.}
+\lbl{Тангенціальне}{$\vec a_\tau$ — по дотичній, змінює \textbf{модуль} швидкості.}
+\lbl{Нормальне (доцентрове)}{$\vec a_n$ — до центра кривизни, змінює \textbf{напрям} швидкості.}
+\lbl{Рівнозмінний}{за рівні проміжки часу $\vec v$ змінюється однаково; рівноприскорений / рівносповільнений.}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.37\linewidth}\vspace{-1mm}\centering
+\begin{tikzpicture}[scale=0.42,>={Stealth[length=1.5mm]}]
+  \draw[thick,accent] (-0.6,0.0) .. controls (0.8,2.6) and (3.0,2.9) .. (4.2,1.4) coordinate[pos=0.40] (P) coordinate[pos=0.43] (P2);
+  \coordinate (C) at ($(P)!17!-90:(P2)$);
+  \coordinate (T) at ($(P)!10!(P2)$);
+  \coordinate (N) at ($(P)!0.32!(C)$);
+  \fill[gray] (C) circle (0.06) node[right,font=\cardsmall] {O};
+  \draw[gray,dashed] (N) -- (C) node[pos=0.5,right,font=\cardsmall] {$R$};
+  \draw[->,thick] (P) -- ($(P)!16!(P2)$) node[right,font=\cardsmall] {$\vec v$};
+  \draw[->,thick,green!45!black] (P) -- (T) node[pos=0.6,above,font=\cardsmall] {$\vec a_\tau$};
+  \draw[->,thick,red!70!black] (P) -- (N) node[pos=0.6,left,font=\cardsmall] {$\vec a_n$};
+  \draw[->,very thick,accent] (P) -- ($(N)+(T)-(P)$) node[right,font=\cardsmall] {$\vec a$};
+  \draw[gray,densely dotted] (N) -- ($(N)+(T)-(P)$) -- (T);
+  \fill (P) circle (0.06);
+\end{tikzpicture}
+\end{minipage}
+\vspace{0.5mm}
+\mainf{$\vec a = \dfrac{d\vec v}{dt} = \dfrac{d^2\vec r}{dt^2}\ (1.10\text{–}1.11),\qquad \vec a = \vec a_\tau + \vec a_n\ (1.13)$\\[1mm]
+$a_\tau = \dfrac{dv}{dt}\ (1.14),\quad a_n = \dfrac{v^2}{R}\ (1.15),\quad a = \sqrt{a_\tau^2 + a_n^2},\ \operatorname{tg}\alpha = \dfrac{a_n}{a_\tau}\ (1.16)$}
+\lbl{Звідки}{границя $\langle\vec a\rangle = \Delta\vec v/\Delta t$ (1.9) при $\Delta t\to0$; $\Delta\vec v$ розкладають уздовж $\vec v$ і перпендикулярно (рис. 1.5); $a_n$ — з подібних трикутників для кола (рис. 1.6).}
+\lbl{Рівняння}{$\vec v = \vec v_0 + \vec a(t - t_0)$ (1.17), $\vec r = \vec r_0 + \vec v_0(t - t_0) + \vec a(t - t_0)^2/2$ (1.18); прямолінійний ($a_n = 0$) — те саме скалярно (1.19)–(1.20).}
+\sect{Позначення}
+\sym{$\langle\vec a\rangle$}{середнє прискорення}\sym{$\vec a$}{миттєве, м/с²}\sym{$v$}{модуль швидкості, м/с}\sym{$R$}{радіус кривизни, м}\sym{$\alpha$}{кут між $\vec a$ і $\vec v$}\sym{$\vec v_0,\vec r_0$}{у момент $t_0$}

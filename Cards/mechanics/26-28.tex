@@ -1,0 +1,25 @@
+\cardhead{26–28}{Гравітаційне поле}{т.\,1, §§\,6.2–6.5, с.\,125–140}
+\begin{minipage}[t]{0.6\linewidth}\raggedright
+\lbl{Поле тяжіння}{особливий вид матерії, яка відрізняється від речовини; передає гравітаційну взаємодію.}
+\lbl{Напруженість}{силова характеристика: сила на одиницю маси; $\vec g = \vec G$ (6.18).}
+\lbl{Потенціал}{скалярна енергетична характеристика, $\varphi = U/m$.}
+\lbl{Маси}{\textbf{інертна} $m_i$ (II закон), \textbf{гравітаційна} $m_{\text{г}}$ (поле); $m_{\text{г}}/m_i$ однакове $\Rightarrow m_{\text{г}} = m_i$ (6.14).}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.37\linewidth}\vspace{-0.5mm}\centering
+\begin{tikzpicture}[scale=0.5,>={Stealth[length=1.3mm]}]
+  \foreach \a in {0,45,90,135,180,225,315} \draw[<-,gray] (\a:0.45) -- (\a:1.5);
+  \fill[accent] (0,0) circle (0.3);
+  \node[font=\cardsmall] at (-0.15,-0.75) {$M$};
+  \coordinate (m) at (2.6,0.9);
+  \draw[->] ($(0,0)!0.15!(m)+(0.12,-0.35)$) -- ($(m)+(0.06,-0.32)$) node[pos=0.5,below right=-2pt,font=\cardsmall] {$\vec R$};
+  \draw[->,very thick,red!70!black] (m) -- ($(m)!0.45!(0,0)$) node[above,font=\cardsmall] {$\vec G$};
+  \fill[red!70!black] (m) circle (0.07) node[above right,font=\cardsmall] {$m$};
+\end{tikzpicture}
+\end{minipage}
+\vspace{0.5mm}
+\mainf{$F = \gamma\dfrac{mM}{R^2}\ (6.8),\qquad \vec G = -\gamma\dfrac{M}{R^3}\vec R\ (6.17)$\\[0.6mm]$U = -\gamma\dfrac{mM}{R}\ (6.29),\qquad \varphi = -\gamma\dfrac MR\ (6.32)$}
+\lbl{Звідки}{$\vec G = \vec F/m$ (6.15)–(6.16); робота (6.26) не залежить від шляху, $A = U_1 - U_2$, $U(\infty) = 0$; $\vec G = -\operatorname{grad}\varphi$ (6.36).}
+\lbl{Т. Остроградського–Гаусса}{$\Phi = -4\pi\gamma\sum M_i$ (6.24); поле кулі зовні — як точкової маси в центрі.}
+\sect{Позначення}
+\sym{$\gamma$}{$6{,}67\cdot10^{-11}$ м³/(кг·с²)}\sym{$\vec R$}{від $M$ до $m$}\sym{$\vec G$}{напруженість, Н/кг = м/с²}\sym{$\varphi$}{Дж/кг}\sym{$\Phi$}{потік $\vec G$ крізь замкнену поверхню}
+\warn{С. 140: grad\,$\varphi$ — у бік зростання $\varphi$, модуль — зміна $\varphi$ на 1 м (у книзі — «напруженості»).}

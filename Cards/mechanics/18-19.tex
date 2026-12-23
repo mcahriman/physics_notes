@@ -1,0 +1,24 @@
+\cardhead{18–19}{Момент імпульсу. Зіткнення}{т.\,1, §§\,2.9, 3.7, 4.3; с.\,57–62, 81–86, 97–98}
+\begin{minipage}[t]{0.6\linewidth}\raggedright
+\lbl{Момент імпульсу точки}{осьовий вектор; $L = r_0p = rp\sin\alpha$ (2.43); відносно осі — проєкція $\vec L$ на вісь.}
+\lbl{Закон збереження}{у замкненій системі матеріальних точок вектор повного моменту імпульсу відносно нерухомого початку зберігається.}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.37\linewidth}\vspace{-0.5mm}\centering
+\begin{tikzpicture}[scale=0.5,>={Stealth[length=1.4mm]}]
+  \coordinate (O) at (0,0); \coordinate (P) at (2.2,1.1);
+  \fill (O) circle (0.06) node[left,font=\cardsmall] {O};
+  \draw[->,thick] (O) -- (P) node[pos=0.55,above left=-1pt,font=\cardsmall] {$\vec r$};
+  \coordinate (H) at (1.85,-0.43);
+  \draw[gray,densely dashed] ($(H)+(-0.07,-0.3)$) -- ($(P)+(0.45,1.95)$);
+  \draw[gray] ($(H)+(-0.15,0.035)$) -- ++(0.034,0.146) -- ++(0.15,-0.035);
+  \draw[->,thick,red!70!black] (P) -- ++(0.3,1.3) node[left,font=\cardsmall] {$\vec p$};
+  \draw[accent,thick] (O) -- (H) node[pos=0.5,below left=-1pt,font=\cardsmall] {$r_0$};
+  \node[font=\cardsmall] at (-0.2,1.6) {$\vec L\ \odot$ (до нас)};
+\end{tikzpicture}
+\end{minipage}
+\vspace{0.4mm}
+\mainf{$\vec L = [\vec r\vec p]\ (2.43),\qquad \dfrac{d\vec L}{dt} = \vec M\ (2.48),\qquad \vec L = \sum[\vec r_i\vec p_i] = \text{const}\ (2.53)$}
+\lbl{Звідки}{у (2.47) $[\dot{\vec r}\vec p] = 0$, $[\vec r\dot{\vec p}] = [\vec r\vec F]$. Замкнена система або центральне поле (відносно центра): $\vec M = 0$; закон площ (2.56). Тверде тіло: $\vec L = I\vec\omega = \text{const}$ (4.25).}
+\lbl{Удар}{\textbf{абсолютно пружний}: деформацій не лишається, мех. енергія зберігається; $u_1 = [(m_1 - m_2)v_1 + 2m_2v_2]/(m_1 + m_2)$ (3.34), $u_2$ (3.35); тіла рівних мас обмінюються швидкостями. \textbf{Абсолютно непружний}: рухаються разом, $u = (m_1v_1 + m_2v_2)/(m_1 + m_2)$ (3.37); втрачається $A = m_1m_2(v_1 - v_2)^2/2(m_1 + m_2)$ (3.38). Імпульс зберігається в обох.}
+\sect{Позначення}
+\sym{$\vec L$}{момент імпульсу, кг·м²/с}\sym{$r_0$}{перпендикуляр з O на напрям $\vec p$, м}\sym{$\alpha$}{кут між $\vec r$ і $\vec p$}\sym{$\vec M$}{момент сили, Н·м}\sym{$v, u$}{проєкції швидкостей до/після удару, м/с}

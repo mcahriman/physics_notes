@@ -1,0 +1,22 @@
+\cardhead{23}{Реактивний рух}{т.\,1, §\,2.8, с.\,55–56}
+\begin{minipage}[t]{0.6\linewidth}\raggedright
+\lbl{Принцип реактивного руху}{виникнення реактивної сили внаслідок зміни маси тіла і викидання частинок з відносною швидкістю.}
+\lbl{Реактивна сила (сила тяги)}{$\vec F_{\text{р}} = \vec u\,dm/dt$, напрямлена протилежно до газового потоку; не залежить від наявності середовища.}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.37\linewidth}\vspace{0mm}\centering
+\begin{tikzpicture}[scale=0.5,>={Stealth[length=1.4mm]}]
+  \draw[fill=soft,thick,draw=accent] (0,0) -- (2.4,0) -- (3.0,0.35) -- (2.4,0.7) -- (0,0.7) -- cycle;
+  \node[font=\cardsmall] at (1.2,0.35) {$m$};
+  \draw[->,thick] (2.0,1.1) -- (3.4,1.1) node[right,font=\cardsmall] {$\vec v$};
+  \fill[gray!50] (-0.7,0.35) circle (0.22) node[below=3pt,font=\cardsmall,black] {$dm$};
+  \draw[->,thick,red!70!black] (-0.95,0.35) -- (-1.9,0.35) node[above,font=\cardsmall] {$-\vec u$};
+  \node[font=\cardsmall,align=center] at (0.6,-0.85) {газ відносно ракети: $-\vec u$};
+\end{tikzpicture}
+\end{minipage}
+\vspace{0.5mm}
+\mainf{Мещерський: $m\dfrac{d\vec v}{dt} = \vec u\dfrac{dm}{dt} + \vec F\ (2.42)$;\quad Ціолковський: $v = u\ln\dfrac{m_0}{m_{\text{к}}}$}
+\lbl{Звідки}{за $dt$ викинуто газ масою $dm$: $\vec p + d\vec p = (m - dm)(\vec v + d\vec v) + dm(\vec v + d\vec v - \vec u)$ $\Rightarrow$ $m\,d\vec v - \vec u\,dm = \vec F\,dt$. Якщо $\vec F = 0$ і гази вилітають проти руху: $dv = -u\,dm/m$ ($dm$ — зміна маси ракети), інтегруємо від $m_0$ до $m_{\text{к}}$.}
+\lbl{Змінна маса}{$m = m(t)$; кінцева швидкість залежить лише від $u$ і $m_0/m_{\text{к}}$. Ідея — М. І. Кибальчич (1853–1881).}
+\sect{Позначення}
+\sym{$m, \vec v$}{поточні маса і швидкість ракети}\sym{$u$}{швидкість газів відносно ракети}\sym{$\vec F$}{зовнішні сили}\sym{$m_0, m_{\text{к}}$}{початкова і кінцева маса}
+\warn{Книга вживає $dm$ у двох змістах: маса викинутого газу ($> 0$) і зміна маси ракети ($< 0$); у формулі Ціолковського $u$ — модуль.}

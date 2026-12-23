@@ -1,0 +1,74 @@
+% Quick-reference cards: A7 landscape (105 x 74 mm), 8 per A4 sheet (2 x 4), edge to edge.
+% Shared by sheets and single-card previews. Compiled with LuaLaTeX in the physics-tex image on orca.
+\usepackage{fontspec}
+\usepackage{amsmath}
+\usepackage[math-style=ISO]{unicode-math}
+\usepackage{polyglossia}
+\setdefaultlanguage{ukrainian}
+\setotherlanguage{english}
+\directlua{
+  luaotfload.add_fallback("fallbacks", {"DejaVu Sans:mode=harf;", "FreeSerif:mode=harf;", "DejaVu Math TeX Gyre:mode=harf;"})
+}
+\setmainfont{DejaVu Serif}[RawFeature={fallback=fallbacks}]
+\setsansfont{DejaVu Sans Condensed}[BoldFont={DejaVu Sans Condensed Bold},RawFeature={fallback=fallbacks}]
+\setmathfont{DejaVu Math TeX Gyre}
+\usepackage{xcolor}
+\definecolor{accent}{HTML}{1F4E79}
+\definecolor{soft}{HTML}{E8EEF5}
+\definecolor{cutline}{HTML}{B0B0B0}
+\usepackage{tikz}
+\usetikzlibrary{calc,arrows.meta,decorations.pathmorphing,patterns}
+\usepackage{enumitem}
+\setlist{nosep,leftmargin=1.1em,labelsep=0.3em}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0pt}
+
+% Card geometry
+\newlength{\cardW}\setlength{\cardW}{105mm}
+\newlength{\cardH}\setlength{\cardH}{74.25mm}
+\newlength{\cardPad}\setlength{\cardPad}{3.5mm}
+\newlength{\cardInnerW}\setlength{\cardInnerW}{\dimexpr\cardW-2\cardPad\relax}
+\newlength{\cardInnerH}\setlength{\cardInnerH}{\dimexpr\cardH-2\cardPad\relax}
+
+% Card text size: small but readable (~6.8 pt)
+\newcommand{\cardfont}{\fontsize{6.4}{7.5}\selectfont}
+\newcommand{\cardsmall}{\fontsize{5.5}{6.4}\selectfont}
+
+% Building blocks used inside a card
+% \cardhead{number}{title}{pages}
+\newcommand{\cardhead}[3]{%
+  {\sffamily\bfseries\color{accent}\fontsize{8.2}{9.2}\selectfont #1\hspace{0.5em}#2}\hfill
+  {\sffamily\cardsmall\color{accent}#3}\par
+  \vspace{0.6mm}{\color{accent}\hrule height 0.4pt}\vspace{1.0mm}}
+% Main formula box
+\newcommand{\mainf}[1]{%
+  \begingroup\setlength{\fboxsep}{1.2mm}%
+  \noindent\colorbox{soft}{\parbox{\dimexpr\linewidth-2\fboxsep\relax}{\centering #1}}\endgroup\par\vspace{0.8mm}}
+% Labelled line: \lbl{Звідки}{...}
+\newcommand{\lbl}[2]{{\sffamily\bfseries\color{accent}#1:}~#2\par}
+% Symbol legend: \sym{A}{амплітуда}
+\newif\ifsymfirst\symfirsttrue
+\newcommand{\sym}[2]{\ifsymfirst\global\symfirstfalse\else;\ \fi\mbox{#1~— #2}}
+% Book misprint / caveat line
+\newcommand{\warn}[1]{\par\vspace{0.3mm}{\cardsmall\color{black!65}⚠~#1}\par}
+% Small section caption
+\newcommand{\sect}[1]{\vspace{0.5mm}{\sffamily\bfseries\color{accent}\cardsmall #1}\par\global\symfirsttrue}
+
+% A card is stored in a box so its height can be checked against the A7 frame.
+% Eight slots, one per position on a sheet; boxes are built before the overlay picture places them.
+\newsavebox{\cardslotA}\newsavebox{\cardslotB}\newsavebox{\cardslotC}\newsavebox{\cardslotD}
+\newsavebox{\cardslotE}\newsavebox{\cardslotF}\newsavebox{\cardslotG}\newsavebox{\cardslotH}
+\newsavebox{\cardtmp}
+\newenvironment{card}[1]%
+  {\def\cardtarget{#1}\begin{lrbox}{\cardtmp}\begin{minipage}[t][\cardInnerH][t]{\cardInnerW}\cardfont\raggedright}%
+  {\end{minipage}\end{lrbox}\global\setbox\cardtarget=\box\cardtmp}
+% Check the real content height (measured separately, see \measurecard)
+\newsavebox{\measurebox}
+\newenvironment{measure}%
+  {\begin{lrbox}{\measurebox}\begin{minipage}[t]{\cardInnerW}\cardfont\raggedright}%
+  {\end{minipage}\end{lrbox}%
+   \ifdim\dimexpr\ht\measurebox+\dp\measurebox\relax>\cardInnerH
+     \typeout{CARD-OVERFULL: \the\dimexpr\ht\measurebox+\dp\measurebox\relax\space > \the\cardInnerH}%
+   \else
+     \typeout{CARD-OK: \the\dimexpr\ht\measurebox+\dp\measurebox\relax\space of \the\cardInnerH}%
+   \fi}

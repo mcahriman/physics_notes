@@ -1,0 +1,27 @@
+\cardhead{9}{Закон збереження імпульсу}{т.\,1, §§\,2.5, 2.7, с.\,44–49, 52–55}
+\begin{minipage}[t]{0.62\linewidth}\raggedright
+\lbl{Сили}{\textbf{внутрішні} — між точками системи; \textbf{зовнішні} — з боку тіл поза системою.}
+\lbl{Замкнена система}{на точки системи не діють зовнішні сили або їхня геометрична сума дорівнює нулю.}
+\lbl{Закон}{повний імпульс замкненої системи матеріальних точок зберігається, тобто не змінюється з часом.}
+\lbl{Центр мас}{точка $C$, положення якої характеризує розподіл мас у системі.}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.35\linewidth}\vspace{-0.5mm}\centering
+\begin{tikzpicture}[scale=0.5,>={Stealth[length=1.4mm]}]
+  \draw[gray] (-0.2,0) -- (4.4,0);
+  \draw[accent,thick,dashed] (0,0) parabola bend (2.1,2.3) (4.2,0);
+  \draw[accent,thick] plot[domain=0:1.3,samples=20] (\x,{2.3-2.3/4.41*(\x-2.1)^2});
+  \coordinate (X) at (1.3,{2.3-2.3/4.41*0.64});
+  \draw[->,red!70!black] (X) -- ++(-0.4,0.75);
+  \draw[->,red!70!black] (X) -- ++(0.9,0.0);
+  \draw[->,red!70!black] (X) -- ++(0.5,-0.1);
+  \fill[red!70!black] (X) circle (0.08);
+  \fill[accent] (3.1,{2.3-2.3/4.41*1.0}) circle (0.07) node[right,font=\cardsmall] {$C$};
+  \node[font=\cardsmall,align=center] at (2.1,-0.7) {вибух: центр мас — та сама\\парабола (2.35)};
+\end{tikzpicture}
+\end{minipage}
+\vspace{0.6mm}
+\mainf{$\dfrac{d\vec p}{dt} = \vec F\ (2.20),\qquad \vec p = \sum_{i=1}^{N}m_i\vec v_i = \text{const}\ (2.23),\qquad m\dfrac{d\vec v_c}{dt} = \vec F\ (2.35)$}
+\lbl{Звідки}{(2.7) для кожної точки, додаємо: внутрішні сили за III законом $\vec F_{ik} = -\vec F_{ki}$ у сумі дають нуль (2.19). Замкнена: $\vec F = 0$ $\Rightarrow$ (2.23). Якщо лише $F_x = 0$, то $p_x = \text{const}$.}
+\lbl{Рух центра мас}{$\vec r_c = \sum m_i\vec r_i/m$ (2.32), $\vec p = m\vec v_c$ (2.34); у замкненій системі $C$ рухається прямолінійно і рівномірно.}
+\sect{Позначення}
+\sym{$\vec p$}{повний імпульс, кг·м/с}\sym{$\vec F$}{головний вектор зовнішніх сил (2.22), Н}\sym{$\vec F_{ik}$}{сила між точками $i$, $k$}\sym{$m_i,\vec v_i,\vec r_i$}{дані $i$-ї точки}\sym{$m = \sum m_i$}{маса системи}\sym{$\vec r_c,\vec v_c$}{радіус-вектор і швидкість центра мас}

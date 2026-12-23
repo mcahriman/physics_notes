@@ -1,0 +1,25 @@
+\cardhead{24, 29–31}{Вільні осі. Гіроскоп}{т.\,1, §§\,4.1–4.2, 4.6, с.\,86–91, 105–110}
+\begin{minipage}[t]{0.6\linewidth}\raggedright
+\lbl{Головні осі}{осі, в яких лише діагональні моменти інерції $\ne 0$; при обертанні навколо головної осі $\vec L^c\parallel\vec\omega$.}
+\lbl{Вільна вісь}{відносно неї всі доцентрові сили частин тіла взаємно зрівноважуються; три взаємно $\perp$ через центр мас; стійкі — з max і min $I$.}
+\lbl{Гіроскоп}{масивне симетричне тіло, що обертається навколо осі симетрії, яка може змінювати свою орієнтацію.}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.37\linewidth}\vspace{-0.5mm}\centering
+\begin{tikzpicture}[scale=0.5,>={Stealth[length=1.4mm]}]
+  \draw[gray] (-1.2,0) -- (1.2,0);
+  \draw[thick] (0,0) -- (1.0,2.0) coordinate (C) node[pos=0.45,right,font=\cardsmall] {$l$};
+  \draw[fill=soft,draw=accent,rotate around={-26.6:(C)}] (C) ellipse (0.55 and 0.18);
+  \draw[->,very thick,accent] (C) -- ++(0.55,1.1) node[right,font=\cardsmall] {$\vec L$};
+  \draw[->,thick,red!70!black] (C) -- ++(0,-1.1) node[right,font=\cardsmall] {$m\vec g$};
+  \node[font=\cardsmall] at ($(C)+(-1.05,-0.1)$) {$\vec M\otimes$};
+  \draw[gray,densely dashed] (0,0) -- (0,2.4);
+  \draw (0,0.8) arc (90:63:0.8); \node[font=\cardsmall] at (0.25,1.05) {$\alpha$};
+  \draw[->,gray] (0.9,2.65) arc (20:160:0.95 and 0.25) node[left,font=\cardsmall,black] {$\omega'$};
+\end{tikzpicture}
+\end{minipage}
+\vspace{0.5mm}
+\mainf{$L^c_x = I_x\omega_x,\ \dots\ (4.14),\qquad \Delta\vec L = \vec M\Delta t,\qquad \omega' = \dfrac{mgl}{L} = \dfrac{mgl}{I\omega}\ (4.41)$}
+\lbl{Звідки}{$\vec L^c$ (4.8) загалом $\nparallel\vec\omega$. Гіроскоп: $dL = mgl\sin\alpha\,dt$, вісь повертається на $d\varphi = dL/(L\sin\alpha)$.}
+\lbl{Гіроскопічний ефект}{рух осі визначається не напрямом дії зовнішньої сили, а напрямом її моменту. \textbf{Прецесія} — поворот осі зі сталою кутовою швидкістю під дією моменту сили, сталого за модулем і перпендикулярного до осі. Земля: період прецесії $\approx$\,26\,000 років.}
+\sect{Позначення}
+\sym{$c$}{відносно центра мас}\sym{$\vec M$}{момент $m\vec g$}\sym{$l$}{від опори до центра мас}\sym{$I,\omega$}{відносно осі симетрії}\sym{$\alpha$}{кут осі з вертикаллю}\sym{$\omega'$}{швидкість прецесії, рад/с}

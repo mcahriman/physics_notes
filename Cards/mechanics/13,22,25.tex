@@ -1,0 +1,25 @@
+\cardhead{13, 22, 25}{Неінерціальні системи відліку}{т.\,1, §§\,8.1–8.4, с.\,176–188}
+\begin{minipage}[t]{0.62\linewidth}\raggedright
+\lbl{Сили інерції}{у неінерціальній системі (рухається з прискоренням відносно інерціальної); зумовлені не взаємодією тіл, а прискореним рухом системи; $\propto m$; протидії немає (III закон не виконується).}
+\lbl{Відцентрова}{$\vec F_{\text{вц}} = -m[\vec\omega[\vec\omega\vec r']]$, $F = m\omega^2r_\perp$.}
+\lbl{Коріоліса}{$\vec F_K = -2m[\vec\omega\vec v_r]$: діє лише на тіла, що рухаються відносно обертової системи; $\perp\vec v_r$, роботи не виконує.}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.35\linewidth}\vspace{-0.5mm}\centering
+\begin{tikzpicture}[scale=0.5,>={Stealth[length=1.4mm]}]
+  \draw[fill=soft] (0,0) circle (1.9);
+  \draw[->,thick] (0.6,1.95) arc (70:110:1.9);
+  \node[font=\cardsmall] at (0,2.25) {$\vec\omega\,\odot$};
+  \fill (0,0) circle (0.06) node[below left,font=\cardsmall] {O};
+  \draw[gray,dashed] (0,0) -- (1.9,0) node[right,font=\cardsmall] {A};
+  \draw[thick,accent] (0,0) .. controls (0.8,-0.15) and (1.4,-0.6) .. (1.6,-1.0) node[below right,font=\cardsmall] {B};
+  \draw[->,thick] (0.9,-0.33) -- ++(0.55,-0.32) node[above,font=\cardsmall] {$\vec v_r$};
+  \draw[->,thick,red!70!black] (0.9,-0.33) -- ++(-0.3,-0.52) node[below,font=\cardsmall] {$\vec F_K$};
+\end{tikzpicture}
+\end{minipage}
+\vspace{0.4mm}
+\mainf{$m\vec a_r = m\vec a - m\vec a_e - m\vec a_K\ (8.19)$\\[0.6mm]$\vec a_e = \vec a_0 + [\vec\varepsilon\vec r'] + [\vec\omega[\vec\omega\vec r']]\ (8.16),\qquad \vec a_K = 2[\vec\omega\vec v_r]\ (8.17)$}
+\lbl{Звідки}{$\vec r = \vec r_0 + \vec r'$ двічі за часом (орти $K'$ повертаються) $\Rightarrow$ теорема Коріоліса $\vec a = \vec a_e + \vec a_K + \vec a_r$ (8.15); $m\vec a = \vec F$ — реальні сили; $-m\vec a_e$, $-m\vec a_K$ — сили інерції (с. 181).}
+\lbl{Земля}{вага $\vec P = \vec F_{\text{з}} + \vec F_{\text{вц}}$, на екваторі $P = F_{\text{з}} - m\omega^2R$; Фуко: $2\pi\sin\varphi$ за добу; тіла при падінні — на схід.}
+\sect{Позначення}
+\sym{$\vec a,\vec a_r,\vec a_e$}{абсолютне, відносне, переносне прискорення}\sym{$\vec a_0$}{прискорення початку $K'$}\sym{$\vec\omega,\vec\varepsilon$}{обертання $K'$}\sym{$\vec r',\vec v_r$}{у $K'$}\sym{$r_\perp$}{до осі}\sym{$R,\varphi$}{радіус Землі, широта}
+\warn{У книзі: (8.15) з $\vec a_0$ замість $\vec a_e$; Фуко — $\sin\alpha$ замість $\sin\varphi$; вага (с. 185) — зі знаком $+$ замість $-$.}
