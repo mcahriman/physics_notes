@@ -16,6 +16,11 @@ LANG = "uk" if "uk" in sys.argv[1:] else "en"
 WIKI = ROOT / ("wiki-uk" if LANG == "uk" else "wiki")
 OUT = Path(__file__).resolve().parent / ("physics-notes-uk.tex" if LANG == "uk" else "physics-notes.tex")
 
+# Book order: mechanics -> molecular physics and thermodynamics -> electricity.
+MECH_SYLLABUS = WIKI / "syllabi/mechanics.md"
+HAS_MECH = MECH_SYLLABUS.exists()          # the Ukrainian edition gets the part once wiki-uk/ has the syllabus
+# Mechanics pages in syllabus order: zero-padded file names (01-03, 05,07, 13,22,25, …) sort by first question.
+MECHANICS = sorted((WIKI / "topics/mechanics").glob("*.md")) if (WIKI / "topics/mechanics").exists() else []
 ELECTRO = sorted((WIKI / "topics/electrostatics").glob("*.md"))
 # Molecular pages in the study order of the plan (blocks A–H), not syllabus order.
 MOLECULAR_ORDER = ["02", "01", "20-21", "18", "17,19", "22", "23-25", "03", "04", "06", "05",
@@ -324,7 +329,7 @@ FRONT = r"""
 \vspace{6mm}
 {\LARGE Каркаси конспектів лекцій\par}
 \vspace{12mm}
-{\large Електростатика і постійний струм\\[2mm] Молекулярна фізика і термодинаміка\par}
+{\large @PARTS@\par}
 \vfill
 {\normalsize За підручником: Кучерук І.\,М., Горбачук І.\,Т., Луцик П.\,П.\\
 \textit{Загальний курс фізики}, т.~1 (1999), т.~2 (2001). — К.: Техніка.\par}
@@ -355,16 +360,24 @@ def main():
     else:
         front = (front.replace("@LAYOUT@", "Layout").replace("@SELFCHECK@", "Self-check")
                  .replace("@LANGNOTE@", "Пояснення до структури подано англійською, терміни й цитати — українською, як у підручнику."))
+    names = (["Механіка"] if HAS_MECH else []) + ["Молекулярна фізика і термодинаміка", "Електростатика і постійний струм"]
+    front = front.replace("@PARTS@", r"\\[2mm] ".join(names))
     parts = [PREAMBLE, r"\begin{document}", r"\frontmatter", front, r"\tableofcontents", r"\mainmatter"]
-    parts.append(r"\part{Електростатика і постійний струм}")
-    parts.append(chapter("Програма: 23 питання"))
-    parts.append(syllabus_intro(WIKI / "syllabi/electrostatics.md"))
-    for p in ELECTRO:
-        parts.append(page(p))
+    if HAS_MECH:
+        parts.append(r"\part{Механіка}")
+        parts.append(chapter("Програма МКР №1: 44 питання"))
+        parts.append(syllabus_intro(MECH_SYLLABUS, keep_sections=["1.", "3.", "4."]))
+        for p in MECHANICS:
+            parts.append(page(p))
     parts.append(r"\part{Молекулярна фізика і термодинаміка}")
     parts.append(chapter("Програма МКР №2: 30 питань"))
     parts.append(syllabus_intro(WIKI / "syllabi/mkr2-molecular.md", keep_sections=["1.", "2.", "3."]))
     for p in MOLECULAR:
+        parts.append(page(p))
+    parts.append(r"\part{Електростатика і постійний струм}")
+    parts.append(chapter("Програма: 23 питання"))
+    parts.append(syllabus_intro(WIKI / "syllabi/electrostatics.md"))
+    for p in ELECTRO:
         parts.append(page(p))
     parts.append(r"\appendix")
     parts.append(r"\part{Додатки}")
@@ -375,7 +388,7 @@ def main():
     parts.append(chapter("Глосарій") + "\n" + body("## 1." + g))
     parts.append(r"\end{document}")
     OUT.write_text("\n\n".join(parts) + "\n")
-    print("wrote", OUT, sum(1 for _ in ELECTRO), "+", len(MOLECULAR), "topic pages")
+    print("wrote", OUT, len(MECHANICS), "+", len(MOLECULAR), "+", len(ELECTRO), "topic pages (mechanics, molecular, electro);", "mechanics part: " + ("yes" if HAS_MECH else "no"))
 
 
 if __name__ == "__main__":

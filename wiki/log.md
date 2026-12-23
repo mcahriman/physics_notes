@@ -99,3 +99,49 @@ Quick view: `grep "^## \[" wiki/log.md | tail -10`
 
 ## [2026-10-29] demos | separate math section
 - The math behind the processes (grad, div, rot, nabla, later partial derivatives) gets its own demo section: `demos/math/`, with its own block «Математика до фізики» in `demos/index.html`. `grad-div-rot.html` moved there from `demos/electrostatics/`.
+
+## [2026-10-29] demos | applied-calculus sidekick track pitched
+- New `demos/math/PITCH.md`: calculus helpers that follow the physics topics (not a calculus course), starting with molecular physics/thermodynamics; roadmap by topic; first sidekick planned = partial derivatives for topics 3–6 (backlog item 4 in CLAUDE.md). CLAUDE.md references the pitch.
+
+## [2026-10-29] demos | first sidekick: partial derivatives
+- New `demos/math/t03-06-partial-derivatives.html` (5 steps: ∂φ/∂x, ∂φ/∂y from the difference quotient with a Δ slider, total differential, mixed partials, (∂U/∂T)_V for ideal gas and van der Waals). Linked from `grad-div-rot.html` (prerequisite) and `first-law-3d.html`; added to `demos/index.html`, whose math block is now «Прикладний аналіз — помічники до тем». CLAUDE.md backlog item 4 done and removed; PITCH.md roadmap row marked ✅.
+
+## [2026-12-17] scope | mechanics (т. 1, part I) taken from the backlog
+- Moved from the backlog to "Scope: now" in CLAUDE.md. Source map `wiki/sources/kucheruk1.md` status changed to "in scope, syllabus pending".
+- No syllabus exists yet (`Assignments/Lecture notest/` has only electrostatics and molecular), so no topic pages were created. Waiting for the user's syllabus or a go-ahead to draft one from the book's chapter list.
+
+## [2026-12-17] syllabus | МКР №1 Механіка (44 questions)
+- The user supplied the syllabus as a photo («Питання до МКР №1»). New page [mechanics](syllabi/mechanics.md): the 44 questions copied as written, each mapped to a § and printed pages of т. 1 ч. I from the book's table of contents (spread 265L–266L) and the body headings; 22 topic pages planned by merging questions that share a derivation. No topic pages written yet.
+- Photo notes recorded: handwritten «зіткнення двох тіл» at question 19 (→ § 3.7); unexplained marks at 4, 10, 22, 41 (tick-like) and 3, 17, 39 (dots); questions 32 and 36 are identical.
+- Terminology differences noted (пара сил, вільні осі обертання, відцентрова сила інерції, неінерціальні). Items marked "≈" or "check" still need a scan check. Q42 (energy of oscillations) is inferred (§ 10.2, also pp. 224, 233).
+- Updated: `wiki/index.md`, `wiki/sources/kucheruk1.md` (part I status), CLAUDE.md "Scope: now". Orca is not running at the moment, so the PDF book (`Book/make.sh`) was not rebuilt; the mechanics syllabus is not in the book yet.
+
+## [2026-12-17] topic | Механіка, block A (kinematics): 01–03, 04, 21, 05+07
+- New pages in `wiki/topics/mechanics/`: [01–03 Основи кінематики](topics/mechanics/01-03_Основи_кінематики.md), [04 Прискорення](topics/mechanics/04_Прискорення.md), [21 Кутова швидкість і прискорення](topics/mechanics/21_Кутова_швидкість_і_прискорення.md), [05, 07 Додавання швидкостей, принцип відносності](topics/mechanics/05,07_Додавання_швидкостей_принцип_відносності.md). All formulas checked against the scans (т. 1, с. 3–28, 49–51, 197–198). Our own notes are in the addenda.
+- Book misprints flagged: (1.6) integrates $\vec r$ instead of $\vec v$ (с. 17); (9.16) y, z components have $\sqrt{1 - v_0^2c^2}$ for $\sqrt{1 - v_0^2/c^2}$ (с. 198).
+- Glossary: new section «4. Механіка», block A (22 entries), in both languages. Also fixed (18.1) to $\vec r_{mnp}$ in both glossaries.
+- Syllabus: block A rows linked and marked ✅; § 2.6 is с. 49–51 (not 49–52). New `wiki-uk/syllabi/mechanics.md` and `wiki-uk/topics/mechanics/` (Ukrainian mirror), so the uk book gets the mechanics part.
+
+## [2026-12-19] topic | Механіка, block B (dynamics): 06, 08, 09, 23
+- New pages: [06 Закони Ньютона](topics/mechanics/06_Закони_Ньютона.md), [08 Сила, маса, імпульс](topics/mechanics/08_Сила_маса_імпульс.md), [09 Закон збереження імпульсу](topics/mechanics/09_Закон_збереження_імпульсу.md), [23 Реактивний рух](topics/mechanics/23_Реактивний_рух.md), with uk mirrors. All formulas checked against the scans (т. 1, с. 32–57): (2.1)–(2.23), (2.32)–(2.42), Tsiolkovsky.
+- Noted: in § 2.8 the book uses dm first for the ejected mass, then for the change of the rocket's mass (addendum on 23); a minor slip on p. 35 (6,14·10⁻³ for 2π·10⁻³ = 6,28·10⁻³). Example 2.2 numbers re-computed and correct.
+- Glossary: «4. Механіка», block B (21 entries), both languages. Syllabus rows 6, 8, 9, 23 linked and ✅; index, CLAUDE.md scope updated.
+
+## [2026-12-19] lint | Mechanics structure: switched to syllabus order
+- Sanity check against electrostatics: pages were uniform, but three orders disagreed (syllabus numbers, study blocks A–F used by nav and the PDF, and the file list). The user chose syllabus order, like electrostatics.
+- Now: pages sorted by first question number (01-03, 04, 05,07, 06, 08, 09, 10-12, 13,22,25, … 21, 23, … 42); file-name sort = nav = PDF (`Book/build.py` uses a plain sort). Nav lines rebuilt, with "(not written yet)" for missing neighbours; "Block X, page n of m" removed from intros (en, uk); syllabus §4 now explains page order, the `-`/`,` naming and thematic groups (en, uk); glossary sub-headings renamed to Кінематика / Динаміка; index lists pages in syllabus order with ⬜ for unwritten ones; CLAUDE.md records the rule.
+- Fixed a stale nav link (05,07 → 06).
+
+## [2026-12-19] topic | Механіка: 10-12, 13,22,25, 14-16, 17,20, 18-19
+- New pages (en + uk): [10–12 Робота, енергія, потужність](topics/mechanics/10-12_Робота_енергія_потужність.md) (§ 3.1–3.4), [13, 22, 25 Неінерціальні системи відліку](topics/mechanics/13,22,25_Неінерціальні_системи_відліку.md) (§ 8.1–8.4), [14–16 Моменти сил](topics/mechanics/14-16_Моменти_сил.md) (§ 2.9, 4.3, 4.5), [17, 20 Динаміка обертального руху](topics/mechanics/17,20_Динаміка_обертального_руху.md) (§ 4.2–4.4), [18–19 Момент імпульсу](topics/mechanics/18-19_Момент_імпульсу.md) (§ 2.9, 4.3, 3.7). All formulas checked against the scans. Nav chain now runs 01-03 → 23.
+- Book misprints flagged: Example 3.1 (v₁ for v′); (8.15) prints a₀ for a_e (с. 180); Foucault turn 2π sin α for 2π sin φ (с. 187); Example 4.2 cites (4.1) for (4.17) and prints the limit R² for R₂ (с. 96); p. 101 cites (1.39) for (4.4).
+- Noted for 24,29-31: «головні осі» defined on p. 91; (4.10) prints L^c_zx for I^c_zx; (4.13) third equation prints dL_x/dt for dL_z/dt.
+- Glossary «4. Механіка»: three new groups (work and energy 8, non-inertial frames 8, rotation 15 entries), both languages. Syllabus rows 10–20, 22, 25 linked and ✅ (24 of 44 questions); index, CLAUDE.md scope updated.
+- Checks: translation-proofreader made 30 small fixes in wiki-uk/ (quotes, glosses, style) and found no errors in wiki/. glossary-validator: fixed 7 page refs (E = W + U с. 73; (4.22) с. 96–97; (2.48) с. 59; inelastic collision с. 81, 83–84; central field с. 68–69; v_e с. 179; Coriolis force с. 181, 184); «плече» and M = rF sin α are not printed for the moment of a force, so they moved from block [A] of 14-16 and its glossary entry to the addendum. New misprint: the weight on p. 185 is printed $\vec P = \vec P_з + m[\vec\omega[\vec\omega\vec r']]$; by F_вц = −m[ω[ωr′]] (p. 183) the sign is minus. Flagged on 13,22,25 and in the glossary.
+
+## [2026-12-22] topic | Механіка: 24,29-31 Вільні осі. Гіроскоп
+- New page (en + uk): [24, 29–31 Вільні осі. Гіроскоп](topics/mechanics/24,29-31_Вільні_осі_Гіроскоп.md), from § 4.1 (pp. 86–90), § 4.2 (p. 91, principal axes) and § 4.6 (pp. 105–110). (4.4)–(4.14), (4.41) and Example 4.5 checked against the scans. Nav: 23 → 24,29-31 → 26–28 (not written).
+- Book misprints flagged on the page: (4.10) third line prints L^c_zx for I^c_zx (p. 89); (4.13) third equation prints dL_x/dt for dL_z/dt (p. 90).
+- Addendum: inertia tensor as a symmetric matrix (principal axes = eigenvectors), intermediate-axis theorem, Explorer 1, propeller gyroscopic torque, gimbals and control-moment gyroscopes.
+- Glossary «4. Механіка»: new group «Вільні осі, гіроскоп» (10 entries), both languages. Syllabus rows 24, 29–31 linked and ✅ (28 of 44 questions); index and CLAUDE.md scope updated.
+- Checks: translation-proofreader made 5 small fixes in wiki-uk/. glossary-validator: «карданів підвіс» → «кардановий підвіс» (the book's form, с. 106; also on both pages), added «центр карданового підвісу», precession entry now carries the book's definitions and symbols (с. 107–108), (4.11) ref → с. 90. Syllabus: the «головні осі» terminology row resolved (с. 91); rows 30–31 page ranges aligned with the page.

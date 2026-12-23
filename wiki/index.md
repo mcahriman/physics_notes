@@ -6,11 +6,12 @@ updated: 2026-10-25
 
 A study wiki for the general physics course: handwritten lecture notes built from the Кучерук textbook. Read this page first. The conventions are in [`CLAUDE.md`](../CLAUDE.md) and the history is in [log](log.md).
 
-**Now:** [Електростатика + постійний струм](syllabi/electrostatics.md) (23 questions, all pages formula-checked) · [МКР №2 Молекулярна фізика](syllabi/mkr2-molecular.md) (**all 23 pages written, all formula-checked**)
+**Now:** [Електростатика + постійний струм](syllabi/electrostatics.md) (23 questions, all pages formula-checked) · [МКР №2 Молекулярна фізика](syllabi/mkr2-molecular.md) (**all 23 pages written, all formula-checked**) · [МКР №1 Механіка](syllabi/mechanics.md) (**44 questions → 22 pages; blocks A–B written, 8 pages, formula-checked**)
 
 ## Syllabi (assignments)
 - [Електростатика + постійний струм](syllabi/electrostatics.md): 23 questions → topic pages, with status. 🟢 now
 - [МКР №2 Молекулярна фізика та термодинаміка](syllabi/mkr2-molecular.md): 30 questions → 23 pages, § and pages of т. 1 ч. II, terminology differences, study order. 🟢 written
+- [МКР №1 Механіка](syllabi/mechanics.md): 44 questions → 22 planned pages, § and pages of т. 1 ч. I (ch. 1–10), notes from the photo, terminology, page order. 🟡 14 of 22 pages written (questions 1–25, 29–31)
 
 ## Topics, Електростатика (т. 2, розд. 1) — `topics/electrostatics/`
 - [01 Електричний заряд та його властивості](topics/electrostatics/01_Електричний_заряд.md): two kinds, quantization, invariance, conservation, ρ/σ/τ. ✅
@@ -36,6 +37,32 @@ A study wiki for the general physics course: handwritten lecture notes built fro
 - [21 Опір. Потужність](topics/electrostatics/21_Поняття_опору_потужність.md): R = ρl/S, ρ(T), P, efficiency, R = r ✅
 - [22 Правила Кірхгофа](topics/electrostatics/22_Правила_Кірхгофа.md): ΣI = 0, ΣIR = Σℰ ✅
 - [23 Закон Джоуля–Ленца](topics/electrostatics/23_Закон_Джоуля-Ленца.md): Q = I²Rt, w = jE ✅
+
+## Topics, Механіка (т. 1, ч. I) — `topics/mechanics/`
+МКР №1: 44 questions on 22 planned pages, in **syllabus order** (by first question; see §4 of the [syllabus](syllabi/mechanics.md) for naming and thematic groups). ✅ = formulas checked against the scan.
+
+- [01–03 Основи кінематики](topics/mechanics/01-03_Основи_кінематики.md): mechanics and its branches, material point, rigid body, radius vector, kinematic equations, displacement, velocity (1.1)–(1.8); misprint in (1.6). ✅
+- [04 Прискорення](topics/mechanics/04_Прискорення.md): a = dv/dt, a_τ and a_n = v²/R, uniformly variable motion (1.9)–(1.20). ✅
+- [05, 07 Додавання швидкостей · принцип відносності](topics/mechanics/05,07_Додавання_швидкостей_принцип_відносності.md): Galilean transformations, v = v′ + v₀, invariants, the principle; relativistic (9.17); misprint in (9.16). ✅
+- [06 Закони Ньютона](topics/mechanics/06_Закони_Ньютона.md): limits of classical mechanics (2.1), inertial frames, dp/dt = F (2.7)–(2.10), impulse (2.11)–(2.16), action–reaction (2.18). ✅
+- [08 Сила, маса, імпульс](topics/mechanics/08_Сила_маса_імпульс.md): inertia, comparing masses (2.3)–(2.4), density (2.5), momentum (2.6), force, Hooke, resultant (2.17). ✅
+- [09 Закон збереження імпульсу](topics/mechanics/09_Закон_збереження_імпульсу.md): systems (2.19)–(2.23), centre of mass (2.32)–(2.35), grenade example, reduced mass. ✅
+- [10–12 Робота, енергія, потужність](topics/mechanics/10-12_Робота_енергія_потужність.md): energy, work (3.1)–(3.8), power (3.9), kinetic energy (3.10)–(3.14), conservative forces, potential energy, −grad U (3.15)–(3.28); misprint in Example 3.1. ✅
+- [13, 22, 25 Неінерціальні системи відліку](topics/mechanics/13,22,25_Неінерціальні_системи_відліку.md): transport and relative motion (8.1)–(8.17), Coriolis theorem, inertial forces (8.18)–(8.20), centrifugal and Coriolis forces, the rotating Earth, Foucault; misprints in (8.15) and the Foucault angle. ✅
+- [14–16 Моменти сил](topics/mechanics/14-16_Моменти_сил.md): moment about a point (2.45)–(2.46), about an axis (2.49), the couple (4.35)–(4.39), equilibrium (4.40). ✅
+- [17, 20 Динаміка обертального руху](topics/mechanics/17,20_Динаміка_обертального_руху.md): moment of inertia, Steiner, table of bodies, M_z = Iε, work and power, Iω²/2, plane motion (4.15)–(4.34), Example 4.4; misprints in Example 4.2 and on p. 101. ✅
+- [18–19 Момент імпульсу](topics/mechanics/18-19_Момент_імпульсу.md): L = [rp], dL/dt = M, conservation, law of areas (2.43)–(2.56), L = Iω (4.25), Zhukovsky bench, collisions (3.34)–(3.39). ✅
+- [21 Кутова швидкість і прискорення](topics/mechanics/21_Кутова_швидкість_і_прискорення.md): ω, ε, polar vs axial vectors, v = ωR, a_τ = εR, analogy table (1.21)–(1.36). ✅
+- [23 Реактивний рух](topics/mechanics/23_Реактивний_рух.md): Meshchersky (2.42), thrust, Tsiolkovsky; the two meanings of dm. ✅
+- [24, 29–31 Вільні осі. Гіроскоп](topics/mechanics/24,29-31_Вільні_осі_Гіроскоп.md): free rigid body (4.4)–(4.7), intrinsic angular momentum and the inertia tensor (4.8)–(4.13), principal axes (4.14), free axes and stability, gyroscope, gimbal, gyroscopic effect, precession (4.41), Example 4.5; misprints in (4.10) and (4.13). ✅
+- 26–28 Гравітаційне поле ⬜
+- 32, 35, 36 Маятники ⬜
+- 33 Космічні швидкості ⬜
+- 34, 39 Коливання: загальне, гармонічні ⬜
+- 37–38 Складання коливань ⬜
+- 40, 43 Згасаючі коливання. Добротність ⬜
+- 41, 44 Вимушені коливання. Резонанс ⬜
+- 42 Енергія коливань ⬜
 
 ## Topics, Молекулярна фізика (т. 1, ч. II) — `topics/molecular/`
 All 30 МКР №2 questions on 23 pages, in study order. ✅ = formulas checked against the scan.

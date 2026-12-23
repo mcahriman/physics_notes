@@ -14,7 +14,7 @@ updated: 2026-10-25
 **Page lookup**: the same scheme as vol. 2. Spread N = ⌊p/2⌋ + 1; an even page is `L` and an odd page is `R`. Use `page.sh 1 <p>`.
 Chapter start pages below were taken from body headings in the OCR and checked against printed page numbers.
 
-## Частина I. Фізичні основи механіки (from spread 4R) — ⚪ no syllabus yet
+## Частина I. Фізичні основи механіки (from spread 4R) — 🟡 in scope since 2026-12-17: [МКР №1](../syllabi/mechanics.md), 44 questions mapped (ch. 1–10)
 
 | Розділ | Назва | spread |
 |---|---|---|

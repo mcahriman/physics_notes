@@ -23,6 +23,7 @@ wiki-uk/                         Ukrainian-first mirror of wiki/ (topics, concep
 .claude/skills/physics-wiki/     navigation skill + scripts (page.sh, find.sh)
 .claude/agents/glossary-validator.md   checks the glossary against the scans
 .claude/agents/translation-proofreader.md   checks wiki-uk/ against wiki/
+demos/                           interactive demos; demos/math/PITCH.md = applied-calculus sidekicks (pitch + roadmap by physics topic)
 Book/build.py, Book/make.sh        wiki -> one LuaLaTeX book -> Book/physics-notes.pdf (./make.sh) or physics-notes-uk.pdf (./make.sh uk)
 ```
 
@@ -64,11 +65,16 @@ Repository: github.com/mcahriman/physics_notes (**public**). Never commit the sc
 
 **Молекулярна фізика та термодинаміка (МКР №2)**: 30 questions, [wiki/syllabi/mkr2-molecular.md](wiki/syllabi/mkr2-molecular.md), т. 1 ch. 14–19 (pp. 298–484). **All 23 skeleton pages are written** (blocks A–H) in `wiki/topics/molecular/`, with 99 glossary entries in total. All pages are formula-checked against the scans. Use the book's terms («ступені вільності», «адіабатний», «Максвелла»). Open question: does МКР question 30 «Рідини» include surface tension (§19.3–19.4)? Ask the user.
 
+**Механіка (МКР №1)**: 44 questions, [wiki/syllabi/mechanics.md](wiki/syllabi/mechanics.md), т. 1 ch. 1–10 (pp. 3–245), taken on 2026-12-17. The syllabus is mapped to §§ and pages (22 topic pages planned, in `wiki/topics/mechanics/`). **14 of 22 pages are written and formula-checked** (questions 1–25 and 29–31: kinematics, dynamics, work and energy, non-inertial frames, moments, rotation, angular momentum, free axes and the gyroscope; 2026-12-17 to 2026-12-22), with a uk mirror. Next in order: 26-28, 32,35,36, 33, 34,39, 37-38, 40,43, 41,44, 42. **Page order = syllabus order** (by first question, like electrostatics; decided 2026-12-19): file names sort into it, nav and the PDF follow it; merged names use `-` for consecutive and `,` for non-consecutive questions. Thematic groups and naming are in §4 of the syllabus. The photo marks (✓ at 4, 10, 22, 41; dots at 3, 17, 39) have no known meaning, and questions 32 and 36 are worded identically: ask the user before relying on either. Mechanics will need its own calculus sidekicks (derivative as velocity, integral as work, vectors) in `demos/math/`; not planned yet.
+
+## Demos: applied calculus sidekicks
+
+Calculus is the user's gap (linear algebra is fine). Sidekick demos in `demos/math/` follow the physics topics, starting with molecular physics/thermodynamics; they are not a calculus course. The pitch, rules and per-topic roadmap are in [demos/math/PITCH.md](demos/math/PITCH.md). Rule: a physics topic does not use a calculus object before its sidekick exists. Update the roadmap status there when a sidekick lands. Landed: `t03-06-partial-derivatives.html` (topics 3–6: ∂, total differential, mixed partials, (∂U/∂T)_V), linked as a prerequisite from `grad-div-rot.html` and `first-law-3d.html`. Next in the roadmap: averages (topics 2, 20–21), exact vs inexact differential (6, 11); take it up when the user says so.
+
 ## Backlog (do not start until the user says so)
 
 1. Fill the glossary for electrostatics topics 02–23. Only topic 1 has entries so far.
 2. т. 2 ch. 3–14 (magnetism, induction, waves): mapped in `wiki/sources/kucheruk2.md`, not studied.
-3. т. 1 part I (mechanics) and т. 3 (optics, quantum): mapped only, no syllabus yet.
-4. **Demo: partial derivatives** (in the separate math section `demos/math/`, single-file like the others). The user's rule: no physics that uses ∂ without a demo of ∂ first. It should show ∂φ/∂x as the slope along one coordinate with the other held fixed, the total differential dφ = φₓdx + φ_ydy, equal mixed partials, and the subscripted form (∂U/∂T)_V from thermodynamics. `demos/math/grad-div-rot.html` uses partial derivatives without teaching them, so link the new demo as its prerequisite and add it to `demos/index.html`.
+3. т. 3 (optics, quantum): mapped only, no syllabus yet.
 
 When the user takes on a backlog item, move it to "Scope: now", update this file and log it.
