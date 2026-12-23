@@ -36,9 +36,13 @@
   #dots span.on { background:var(--acc); }
   #count { color:var(--dim); min-width:36px; text-align:center; }
   #hint { position:absolute; left:12px; top:8px; width:min(240px,calc(100% - 340px)); color:var(--dim); font-size:12px; pointer-events:none; }
+  #sidekick { position:fixed; right:10px; bottom:12px; z-index:5; padding:4px 10px; font-size:12px; background:rgba(28,28,28,.92); border:1px solid #444; border-radius:8px; }
+  #sidekick a { color:#58c4dd; text-decoration:none; }
+  #sidekick a:hover { color:#ffd166; }
 </style>
 </head>
 <body>
+<div id="sidekick">Помічник: <a href="../math/t03-06-partial-derivatives.html">часткові похідні (∂U/∂T)<sub>V</sub></a></div>
 <div id="stage"><canvas id="gl"></canvas><canvas id="ov"></canvas></div>
 <div id="hint">тягни — обертати · клік по осі гізмо — дивитись уздовж неї · по його фону — скинути вигляд</div>
 <details id="formulas" class="panel" open><summary>Формули</summary><div class="f" id="fbody"></div><div class="n" id="fnote"></div></details>

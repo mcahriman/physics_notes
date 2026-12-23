@@ -1,0 +1,302 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Фізичний маятник</title>
+<style>
+  :root { --bg:#1c1c1c; --fg:#e8e6df; --pos:#58c4dd; --neg:#fc6255; --acc:#ffd166; --dim:#8a8a85; --grn:#7bd88f; }
+  * { box-sizing:border-box; }
+  html,body { margin:0; height:100%; background:var(--bg); color:var(--fg); font:14px/1.45 system-ui,sans-serif; overflow:hidden; }
+  canvas { position:absolute; inset:0; width:100%; height:100%; touch-action:none; }
+  .panel { background:rgba(28,28,28,.9); border:1px solid #444; border-radius:10px; backdrop-filter:blur(4px); }
+  #card { position:absolute; left:12px; bottom:58px; width:min(450px,calc(100% - 24px)); padding:12px 16px; max-height:54%; overflow:auto; }
+  #card h2 { margin:0 0 4px; font-size:18px; color:var(--acc); cursor:pointer; }
+  #card h2::after { content:" ▾"; color:var(--dim); font-size:13px; }
+  #card.collapsed h2::after { content:" ▸"; }
+  #card.collapsed #ctext { display:none; }
+  #card p { margin:4px 0; }
+  #card .ref { color:var(--dim); font-size:12px; }
+  #card .add { color:var(--dim); font-size:12px; font-style:italic; }
+  #card .flag { color:var(--neg); font-size:12px; }
+  #controls { display:flex; flex-wrap:wrap; gap:8px 14px; align-items:center; margin-top:8px; }
+  #controls label { display:flex; gap:6px; align-items:center; color:var(--dim); }
+  #controls input[type=range] { width:100px; accent-color:var(--pos); }
+  #controls select { background:#2a2a2a; color:var(--fg); border:1px solid #444; border-radius:6px; padding:3px 6px; font:inherit; }
+  #live { margin-top:6px; font:13px ui-monospace,monospace; color:var(--acc); white-space:pre-line; }
+  button { background:#2a2a2a; color:var(--fg); border:1px solid #444; border-radius:6px; padding:4px 12px; font:inherit; cursor:pointer; white-space:nowrap; }
+  button:hover { border-color:var(--pos); }
+  #formulas { position:absolute; top:10px; right:10px; width:min(330px,calc(100% - 24px)); padding:8px 12px; }
+  #formulas summary { cursor:pointer; font-weight:600; }
+  #formulas .f { font:15px/1.8 "STIX Two Math","Cambria Math",Georgia,serif; }
+  #formulas .f i { color:var(--pos); }
+  #formulas .n { color:var(--dim); font-size:12px; margin-top:4px; }
+  #nav { position:absolute; left:50%; transform:translateX(-50%); bottom:10px; display:flex; gap:10px; align-items:center; padding:6px 12px; }
+  #dots { display:flex; gap:7px; }
+  #dots span { width:10px; height:10px; border-radius:50%; background:#555; cursor:pointer; }
+  #dots span.on { background:var(--acc); }
+  #count { color:var(--dim); min-width:36px; text-align:center; }
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<details id="formulas" class="panel" open><summary>Формули</summary><div class="f" id="fbody"></div><div class="n" id="fnote"></div></details>
+<div id="card" class="panel"><h2 id="ctitle"></h2><div id="ctext"></div><div id="controls"></div><div id="live"></div></div>
+<div id="nav" class="panel"><button id="prev">←</button><div id="dots"></div><span id="count"></span><button id="next">→</button></div>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const cv=$("c"), ctx=cv.getContext("2d");
+let CW=0,CH=0,DPR=1;
+function resize(){ DPR=Math.min(devicePixelRatio||1,2); CW=innerWidth; CH=innerHeight; cv.width=CW*DPR; cv.height=CH*DPR; ctx.setTransform(DPR,0,0,DPR,0,0); }
+addEventListener("resize",resize);
+const fmt=(v,n=2)=>v.toFixed(n), DEG=Math.PI/180, TAU=2*Math.PI;
+const C={acc:"#ffd166",pos:"#58c4dd",neg:"#fc6255",grn:"#7bd88f",dim:"#8a8a85",fg:"#e8e6df"};
+
+/*PHYS-BEGIN*/
+/* Integrator and exact values. Oscillator: θ'' = −q sin θ, with q = g/l (ideal) or q = m g l / I (physical). */
+const wrap=a=>Math.atan2(Math.sin(a),Math.cos(a));
+function rk4(th,w,dt,f){
+  const k1t=w, k1w=f(th);
+  const k2t=w+.5*dt*k1w, k2w=f(th+.5*dt*k1t);
+  const k3t=w+.5*dt*k2w, k3w=f(th+.5*dt*k2t);
+  const k4t=w+dt*k3w, k4w=f(th+dt*k3t);
+  return [th+dt/6*(k1t+2*k2t+2*k3t+k4t), w+dt/6*(k1w+2*k2w+2*k3w+k4w)];
+}
+function agm(a,b){ for (let i=0;i<40;i++){ const c=(a+b)/2; b=Math.sqrt(a*b); a=c; } return a; }
+/* exact period: T = 4K(k)/ω0, k = sin(θ0/2), K(k) = π/(2·AGM(1,√(1−k²))) */
+function periodExact(th0,w0){ const k=Math.sin(th0/2); return TAU/(w0*agm(1,Math.sqrt(1-k*k))); }
+class Osc {
+  constructor(q,th0,w0){ this.q=q; this.th=th0; this.w=w0||0; this.t=0; this.cross=[]; this.E0=this.E(); this.maxdE=0; }
+  E(){ return .5*this.w*this.w+this.q*(1-Math.cos(this.th)); }          // energy per unit "I": ½θ̇² + q(1−cos θ)
+  get eps(){ return -this.q*Math.sin(this.th); }
+  step(dt){ const q=this.q, a=wrap(this.th); [this.th,this.w]=rk4(this.th,this.w,dt,x=>-q*Math.sin(x)); this.t+=dt; const b=wrap(this.th);
+    if (a<0&&b>=0&&b-a<1) this.cross.push(this.t-dt+dt*(-a)/(b-a));      // upward zero crossing, linear interpolation
+    const d=Math.abs(this.E()-this.E0); if (d>this.maxdE) this.maxdE=d; }
+  period(){ const c=this.cross, n=c.length; if (n<2) return null; const m=Math.min(n-1,6); return (c[n-1]-c[n-1-m])/m; }
+}
+/* T from a quarter period of a fresh integration (θ0 at rest, q = 1): independent of the Osc class bookkeeping */
+function periodNumeric(th0,q,dt){ dt=dt||5e-4; let th=th0,w=0,t=0; const f=x=>-q*Math.sin(x);
+  for (let i=0;i<4e6;i++){ const p=th; [th,w]=rk4(th,w,dt,f); t+=dt; if (th<=0) return 4*(t-dt+dt*p/(p-th)); } return NaN; }
+/*PHYS-END*/
+
+/* ---------- layout and plots ---------- */
+const S={step:0,speed:1,paused:false};
+function layout(){
+  const fb=$("formulas").getBoundingClientRect(), cb=$("card").getBoundingClientRect();
+  if (CW>=900){ const pw=Math.min(400,CW*.3), plot={x:CW-pw-12,y:fb.bottom+10,w:pw,h:Math.max(180,CH-fb.bottom-10-64)};
+    const sx=cb.right+10; if (plot.x-8-sx>=340) return {plot,scene:{x:sx,y:8,w:plot.x-8-sx,h:Math.max(200,CH-70)}};   // room beside the card: use the full height
+    return {plot,scene:{x:0,y:8,w:plot.x-8,h:Math.max(200,cb.top-16)}}; }
+  const plot={x:8,y:fb.bottom+8,w:CW-16,h:160};
+  return {plot,scene:{x:0,y:plot.y+plot.h+6,w:CW,h:Math.max(180,cb.top-(plot.y+plot.h)-12)}};
+}
+function frame(r,title){ ctx.fillStyle="rgba(28,28,28,.92)"; ctx.fillRect(r.x,r.y,r.w,r.h); ctx.strokeStyle="#444"; ctx.lineWidth=1; ctx.strokeRect(r.x+.5,r.y+.5,r.w,r.h);
+  ctx.fillStyle=C.dim; ctx.font="12px system-ui"; ctx.textAlign="left"; ctx.textBaseline="alphabetic"; ctx.fillText(title,r.x+8,r.y+15); }
+function mkPlot(r,x0,x1,y0,y1){ const L=44,R=10,T=24,B=24, w=r.w-L-R, h=r.h-T-B;
+  return {r,x0,x1,y0,y1,L,T,w,h, X:v=>r.x+L+(v-x0)/(x1-x0)*w, Y:v=>r.y+T+h-(v-y0)/(y1-y0)*h}; }
+function axes(P,xt,yt,xl,yl){ const {r}=P; ctx.strokeStyle="#777"; ctx.lineWidth=1; ctx.beginPath(); ctx.moveTo(P.X(P.x0),P.Y(P.y1)); ctx.lineTo(P.X(P.x0),P.Y(P.y0)); ctx.lineTo(P.X(P.x1),P.Y(P.y0)); ctx.stroke();
+  ctx.fillStyle=C.dim; ctx.font="11px system-ui"; ctx.textBaseline="middle"; ctx.textAlign="right";
+  for (const [v,s] of yt){ ctx.strokeStyle="rgba(255,255,255,.07)"; ctx.beginPath(); ctx.moveTo(P.X(P.x0),P.Y(v)); ctx.lineTo(P.X(P.x1),P.Y(v)); ctx.stroke(); ctx.fillText(s,P.X(P.x0)-4,P.Y(v)); }
+  ctx.textAlign="center"; ctx.textBaseline="top"; for (const [v,s] of xt) ctx.fillText(s,P.X(v),P.Y(P.y0)+4);
+  ctx.textAlign="right"; ctx.textBaseline="alphabetic"; ctx.fillText(xl,r.x+r.w-6,r.y+r.h-5); ctx.textAlign="left"; ctx.fillText(yl,r.x+4,r.y+r.h-5); ctx.textAlign="left"; }
+function clipP(P,on){ if (on){ ctx.save(); ctx.beginPath(); ctx.rect(P.X(P.x0),P.Y(P.y1),P.w,P.h); ctx.clip(); } else ctx.restore(); }
+function poly(P,pts,col,lw,dash){ ctx.strokeStyle=col; ctx.lineWidth=lw||1.5; ctx.setLineDash(dash||[]); ctx.beginPath(); pts.forEach(([x,y],i)=>{ i?ctx.lineTo(P.X(x),P.Y(y)):ctx.moveTo(P.X(x),P.Y(y)); }); ctx.stroke(); ctx.setLineDash([]); }
+function dot(x,y,col,rad){ ctx.fillStyle=col; ctx.beginPath(); ctx.arc(x,y,rad||4,0,7); ctx.fill(); }
+function txt(s,x,y,col,al,font){ ctx.fillStyle=col||C.fg; ctx.textAlign=al||"left"; ctx.textBaseline="middle"; ctx.font=font||"12px system-ui"; ctx.fillText(s,x,y); }
+function arrow(x0,y0,x1,y1,col,lw){ const a=Math.atan2(y1-y0,x1-x0); ctx.strokeStyle=col; ctx.fillStyle=col; ctx.lineWidth=lw||2.5; ctx.beginPath(); ctx.moveTo(x0,y0); ctx.lineTo(x1,y1); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(x1,y1); ctx.lineTo(x1-9*Math.cos(a-.4),y1-9*Math.sin(a-.4)); ctx.lineTo(x1-9*Math.cos(a+.4),y1-9*Math.sin(a+.4)); ctx.fill(); }
+function ceiling(x,y,w){ ctx.strokeStyle="#777"; ctx.lineWidth=2; ctx.beginPath(); ctx.moveTo(x-w/2,y); ctx.lineTo(x+w/2,y); ctx.stroke(); ctx.lineWidth=1; ctx.strokeStyle="#555";
+  for (let i=-w/2;i<w/2;i+=8){ ctx.beginPath(); ctx.moveTo(x+i,y); ctx.lineTo(x+i-6,y-7); ctx.stroke(); } }
+/* metric reference: zebra strip down the right edge, one band = 0.1 m (same px/m as the pendulum), labelled every 0.5 m */
+function ruler(sc,y0,px){ const w=8, x=sc.x+sc.w-14-w, ymax=sc.y+sc.h-6; ctx.save(); ctx.font="11px system-ui"; ctx.textAlign="right"; ctx.textBaseline="middle";
+  for (let k=0;k<100;k++){ const y=y0+k*.1*px; if (y>=ymax) break; const h=Math.min(.1*px,ymax-y); ctx.fillStyle=k%2?"#2a2a2a":"#d8d6cf"; ctx.fillRect(x,y,w,h); }
+  ctx.fillStyle=C.dim; for (let k=0;k<=100;k+=5){ const y=y0+k*.1*px; if (y>ymax) break; ctx.fillText(k%10===0?(k/10)+" м":fmt(k/10,1),x-4,y); }
+  ctx.restore(); }
+/* rolling φ(t) trace: tr = [[t, a, b], ...] */
+function trace(tr,r,title,Tw,amp,names,cols,marks){
+  frame(r,title); const t1=tr.length?tr[tr.length-1][0]:0, t0=Math.max(0,t1-Tw), P=mkPlot(r,t0,t0+Tw,-amp,amp);
+  const yt=[[-amp,fmt(-amp/DEG,0)+"°"],[0,"0"],[amp,fmt(amp/DEG,0)+"°"]]; axes(P,[],yt,"t, с",""); clipP(P,true);
+  for (const m of (marks||[])) if (m>=t0){ ctx.strokeStyle="rgba(255,209,102,.25)"; ctx.beginPath(); ctx.moveTo(P.X(m),P.Y(P.y1)); ctx.lineTo(P.X(m),P.Y(P.y0)); ctx.stroke(); }
+  for (let k=0;k<cols.length;k++){ poly(P,tr.filter(p=>p[0]>=t0).map(p=>[p[0],p[1+k]]),cols[k],k?1.2:2,k?[5,4]:[]); }
+  clipP(P,false); names.forEach((n,k)=>txt("— "+n,r.x+r.w-8,r.y+15+k*14,cols[k],"right")); return P; }
+
+/* ---------- steps UI ---------- */
+const steps=[]; let cur=null;
+const dots=$("dots");
+function addStep(s){ steps.push(s); const d=document.createElement("span"); d.onclick=()=>go(steps.indexOf(s)); dots.appendChild(d); }
+function go(i){
+  S.step=Math.max(0,Math.min(steps.length-1,i)); cur=steps[S.step]; cur.init(); buildUI();
+}
+function buildUI(){
+  $("ctitle").textContent=cur.title; $("ctext").innerHTML=cur.html; $("fbody").innerHTML=cur.f; $("fnote").textContent=cur.n||"";
+  const c=$("controls"); c.innerHTML="";
+  for (const s of cur.ctl.concat([{label:"швидкість",min:.1,max:2,step:.05,get:()=>S.speed,set:v=>{S.speed=v;},fmt:v=>"×"+fmt(v)},{btn:()=>S.paused?"▶ далі":"⏸ пауза",fn:()=>{ S.paused=!S.paused; }}])){
+    if (s.btn){ const b=document.createElement("button"); const t=()=>typeof s.btn==="function"?s.btn():s.btn; b.textContent=t(); b.onclick=()=>{ s.fn(); b.textContent=t(); }; c.appendChild(b); continue; }
+    const l=document.createElement("label"); l.append(s.label+" ");
+    if (s.opts){ const sel=document.createElement("select"); s.opts.forEach((o,k)=>{ const op=document.createElement("option"); op.value=k; op.textContent=o; sel.appendChild(op); }); sel.value=s.get(); sel.onchange=()=>s.set(+sel.value); l.append(sel); c.appendChild(l); continue; }
+    const v=document.createElement("span"), inp=document.createElement("input"); inp.type="range"; inp.min=s.min; inp.max=s.max; inp.step=s.step; inp.value=s.get();
+    const upd=()=>{ v.textContent=s.fmt(s.get()); }; inp.oninput=()=>{ s.set(+inp.value); upd(); }; l.append(inp,v); upd(); c.appendChild(l); }
+  [...dots.children].forEach((d,k)=>d.classList.toggle("on",k===S.step));
+  $("count").textContent=(S.step+1)+" / "+steps.length; history.replaceState(null,"","#"+(S.step+1));
+}
+$("prev").onclick=()=>go(S.step-1); $("next").onclick=()=>go(S.step+1);
+addEventListener("keydown",e=>{ if (e.key==="ArrowRight") go(S.step+1); if (e.key==="ArrowLeft") go(S.step-1); });
+if (innerWidth<720) $("formulas").open=false;
+$("ctitle").onclick=()=>$("card").classList.toggle("collapsed");
+if (innerHeight<520) $("card").classList.add("collapsed");
+const sl=(label,k,min,max,step,fm,after)=>({label,min,max,step,get:()=>S[k],set:v=>{S[k]=v; (after||(()=>cur.reset()))();},fmt:fm||(v=>fmt(v))});
+const slDeg=(label,k,min,max,step,after)=>({label,min,max,step,get:()=>S[k]/DEG,set:v=>{S[k]=v*DEG; (after||(()=>cur.reset()))();},fmt:v=>fmt(v,0)+"°"});
+
+/* ---------- main loop ---------- */
+const SUB=1/1500; let lastT=performance.now();
+function loop(t){
+  const real=Math.min(.05,(t-lastT)/1000); lastT=t;
+  if (!S.paused){ const dt=real*S.speed, n=Math.max(1,Math.ceil(dt/SUB)); for (let k=0;k<n;k++) cur.step(dt/n); cur.sample&&cur.sample(); }
+  ctx.fillStyle="#1c1c1c"; ctx.fillRect(0,0,CW,CH); const L=layout(); cur.draw(L.scene,L.plot); { const R=rulerRef(L.scene); ruler(L.scene,R[0],R[1]); } $("live").textContent=cur.live();
+  requestAnimationFrame(loop);
+}
+
+/* ================= Фізичний маятник ================= */
+/*BODY-BEGIN*/
+/* The body is a cloud of point masses (weights sum to 1, i.e. per unit mass). I = Σ w r² is computed from it, not from a formula. */
+function mkBody(kind){
+  const x=[],y=[],w=[];
+  if (kind==="rod"){ const N=400; for (let i=0;i<N;i++){ x.push(0); y.push(-.5+(i+.5)/N); w.push(1/N); } }
+  else if (kind==="disc"){ const N=3000, R=.4; for (let i=0;i<N;i++){ const r=R*Math.sqrt((i+.5)/N), a=i*2.399963229728653; x.push(r*Math.cos(a)); y.push(r*Math.sin(a)); w.push(1/N); } }
+  else if (kind==="ring"){ const N=720, R=.4; for (let i=0;i<N;i++){ const a=TAU*i/N; x.push(R*Math.cos(a)); y.push(R*Math.sin(a)); w.push(1/N); } }
+  else { const N=400; for (let i=0;i<N;i++){ x.push(0); y.push((i+.5)/N); w.push(.4/N); } x.push(0); y.push(.2); w.push(.6); }   // rod 1 m (40 %) + load (60 %) at y = 0.2 м
+  let xc=0,yc=0; for (let i=0;i<w.length;i++){ xc+=w[i]*x[i]; yc+=w[i]*y[i]; }
+  for (let i=0;i<w.length;i++){ x[i]-=xc; y[i]-=yc; }
+  let I0=0; for (let i=0;i<w.length;i++) I0+=w[i]*(x[i]*x[i]+y[i]*y[i]);
+  return {x,y,w,xc,yc,I0};
+}
+function Ipiv(B,s){ let I=0; for (let i=0;i<B.w.length;i++){ const d=B.y[i]-s; I+=B.w[i]*(B.x[i]*B.x[i]+d*d); } return I; }   // pivot at signed distance s from C along the axis
+/*BODY-END*/
+const BODIES=[
+ {name:"тонкий стрижень (1 м)",kind:"rod",I0an:1/12,an:"ml′²/12",
+  draw(Y,px){ const a=Y(-.5),b=Y(.5); ctx.fillStyle="rgba(88,196,221,.55)"; ctx.fillRect(-.02*px,Math.min(a,b),.04*px,Math.abs(a-b)); }},
+ {name:"диск (R = 0,4 м)",kind:"disc",I0an:.08,an:"mR²/2",
+  draw(Y,px){ ctx.fillStyle="rgba(88,196,221,.3)"; ctx.strokeStyle=C.pos; ctx.lineWidth=1.5; ctx.beginPath(); ctx.arc(0,Y(0),.4*px,0,7); ctx.fill(); ctx.stroke(); }},
+ {name:"обруч (R = 0,4 м)",kind:"ring",I0an:.16,an:"mR²",
+  draw(Y,px){ ctx.strokeStyle="rgba(88,196,221,.75)"; ctx.lineWidth=Math.max(3,.03*px); ctx.beginPath(); ctx.arc(0,Y(0),.4*px,0,7); ctx.stroke(); }},
+ {name:"стрижень із вантажем (несиметричний)",kind:"load",I0an:.4*(1/12+.18*.18)+.6*.12*.12,an:"складене з частин",
+  draw(Y,px){ const a=Y(0),b=Y(1); ctx.fillStyle="rgba(88,196,221,.55)"; ctx.fillRect(-.015*px,Math.min(a,b),.03*px,Math.abs(a-b)); ctx.fillStyle=C.acc; ctx.beginPath(); ctx.arc(0,Y(.2),.07*px,0,7); ctx.fill(); }},
+];
+const BD=BODIES.map(b=>mkBody(b.kind));
+Object.assign(S,{body:0,s:.3,m:1,g:9.81,phi0:8*DEG,o:null,o2:null,o3:null,tr:[],mode:0,dwdt:0,maxd:0});
+const rulerRef=sc=>[sc.y+20+TOP*PXP(sc),PXP(sc)];
+const bd=()=>BD[S.body], bi=()=>BODIES[S.body];
+const PXP=sc=>Math.max(36,(sc.h-70)/3.0), TOP=.6;   // 3 m of height: 0.6 m above the pivot (the body may stick out over it) + 2.4 m below
+const qOf=s=>S.g*Math.abs(s)/Ipiv(bd(),s);                       // ω₀² = m g l / I  (10.31), m cancels
+function derive(){ const B=bd(); S.I0=B.I0; S.I=Ipiv(B,S.s); S.q=qOf(S.s); S.L=S.I/S.s; S.lp=B.I0/S.s; S.T0=TAU/Math.sqrt(S.q); }
+function runP(){ derive(); S.o=new Osc(S.q,S.phi0,0); S.tr=[]; S.nextS=0; S.dwdt=0; S.maxd=0; S.o2=null; S.o3=null;
+  if (cur&&cur.run2) cur.run2(); }
+function stepP(dt){ const o=S.o, w=o.w; o.step(dt); S.dwdt=(o.w-w)/dt; if (S.o2) S.o2.step(dt); if (S.o3){ S.o3.step(dt); S.maxd=Math.max(S.maxd,Math.abs(S.o.th-S.o3.th)); } }
+function sampleP(){ const o=S.o; if (o.t>=S.nextS){ S.nextS=o.t+S.T0/150; S.tr.push([o.t,o.th,S.o3?S.o3.th:(S.o2?S.o2.th:0)]); while (S.tr.length&&S.tr[0][0]<o.t-4*S.T0) S.tr.shift(); } }
+/* draw the body hanging from a pivot at (x, y0); s = signed pivot–C distance (negative: body turned upside down) */
+function hang(sc,x,phi,s,o){ o=o||{}; const px=PXP(sc), y0=sc.y+20+TOP*PXP(sc), sa=Math.abs(s), f=s>=0?1:-1, B=bd(), Y=yr=>(sa-f*(yr-B.yc))*px;
+  ctx.save(); ctx.translate(x,y0); ctx.rotate(-phi); bi().draw(Y,px,f);
+  ctx.strokeStyle="rgba(255,255,255,.35)"; ctx.setLineDash([3,3]); ctx.lineWidth=1; ctx.beginPath(); ctx.moveTo(0,0); ctx.lineTo(0,sa*px); ctx.stroke(); ctx.setLineDash([]);
+  ctx.fillStyle=C.neg; ctx.beginPath(); ctx.arc(0,sa*px,4,0,7); ctx.fill(); ctx.restore();
+  ceiling(x,y0,80); ctx.fillStyle="#ddd"; ctx.beginPath(); ctx.arc(x,y0,4,0,7); ctx.fill();
+  const at=u=>[x+u*px*Math.sin(phi),y0+u*px*Math.cos(phi)]; return {x,y0,px,at,C:at(sa)}; }
+function eq(g,len){ ctx.strokeStyle="rgba(255,255,255,.18)"; ctx.setLineDash([3,5]); ctx.beginPath(); ctx.moveTo(g.x,g.y0); ctx.lineTo(g.x,g.y0+len*g.px+20); ctx.stroke(); ctx.setLineDash([]); }
+const sgn=v=>(v<0?"−":"")+Math.abs(v).toFixed(3);
+const BSEL={label:"тіло",opts:BODIES.map(b=>b.name),get:()=>S.body,set:v=>{ S.body=v; cur.reset(); }};
+const lsl=sl("l, м","s",.08,1.6,.01);
+function Tl(l,g){ return TAU*Math.sqrt((bd().I0+l*l)/(g*l)); }                 // (10.32) with I = I₀ + m l² (10.33), per unit mass
+function Tdots(){ const key=S.body+"|"+S.g; if (S.tk!==key){ S.tk=key; S.td=[]; for (let l=.1;l<=1.6001;l+=.1) S.td.push([l,periodNumeric(.05,qOf(l),1e-3)]); } return S.td; }
+
+/* ---------- step 1: рівняння руху ---------- */
+addStep({
+  title:"1. Фізичний маятник: рівняння руху",
+  html:`<p><b>Фізичний маятник</b> — тверде тіло, що може коливатися навколо нерухомої горизонтальної осі, яка не проходить через центр мас C. У рівновазі C лежить на вертикалі під точкою підвісу O. Після відхилення на кут φ сила тяжіння дає обертальний момент з плечем l′ = l sin φ (l = OC), який повертає тіло назад.</p>
+  <p>Основне рівняння динаміки обертання: <b>I·d²φ/dt² = −mgl sin φ</b> (10.29), де I — момент інерції відносно осі через O. Для малих φ: I·φ″ = −mglφ (10.30), тобто φ″ + (mgl/I)φ = 0 (10.31); ω₀² = mgl/I, період <b>T = 2π√(I/(mgl))</b> (10.32).</p>
+  <p class="ref">т. 1, § 10.5, с. 220–221, рис. 10.9, (10.29)–(10.32)</p>
+  <p class="add">Наше, не з книги: I тут рахується сумою Σ mᵢrᵢ² по точках тіла (рис. 10.9 дає лише тіло довільної форми); форми й розміри тіл — наші. Вибір l і φ₀ — повзунки. Точне T для φ₀ — через AGM (див. сторінку з математичним маятником), бо рівняння (10.29) має ту саму форму, що й φ″ = −(g/l) sin φ.</p>`,
+  f:`<div><i>I</i> φ″ = −<i>mgl</i> sin φ &nbsp;(10.29)</div><div>φ″ + (<i>mgl</i>/<i>I</i>) φ = 0 &nbsp;(10.31)</div><div>ω₀² = <i>mgl</i>/<i>I</i></div><div><i>T</i> = 2π√(<i>I</i>/(<i>mgl</i>)) &nbsp;(10.32)</div>`,
+  n:`l — відстань OC; I — відносно осі через O (с. 220).`,
+  ctl:[BSEL,lsl,slDeg("φ₀","phi0",1,60,1),sl("g, м/с²","g",1,25,.01),sl("m, кг","m",.1,5,.1)],
+  init(){ S.body=0; S.s=.3; S.phi0=8*DEG; S.g=9.81; S.m=1; runP(); }, reset(){ runP(); }, step:stepP, sample:sampleP,
+  draw(sc,pl){ const th=S.o.th, g=hang(sc,sc.x+sc.w/2,th,S.s); eq(g,S.s+.7); const [cx,cy]=g.C, A=Math.min(110,.45*sc.h);
+    arrow(cx,cy,cx,cy+A,C.neg); txt("mg",cx+8,cy+A-4,C.neg); ctx.strokeStyle="#777"; ctx.setLineDash([2,3]); ctx.lineWidth=1; ctx.beginPath(); ctx.moveTo(g.x,cy); ctx.lineTo(cx,cy); ctx.stroke(); ctx.setLineDash([]);
+    txt("l′ = l sin φ",(g.x+cx)/2,cy-10,C.grn,"center"); txt("O",g.x-12,g.y0-4,C.fg,"center"); txt("C",cx+12,cy-8,C.neg,"center");
+    trace(S.tr,pl,"φ(t); штрихи — моменти проходження нуля",3*S.T0,Math.max(S.phi0,2*DEG)*1.15,["φ(t) з інтегратора"],[C.acc],S.o.cross); },
+  live(){ const o=S.o, I=S.m*S.I, M=-S.m*S.g*S.s*Math.sin(o.th), T=o.period(), Tf=TAU*Math.sqrt(I/(S.m*S.g*S.s));
+    return `I = Σ mᵢrᵢ² = ${fmt(I,4)} кг·м²   (l = ${fmt(S.s,2)} м, m = ${fmt(S.m,1)} кг)\nM = −mgl sin φ = ${sgn(M)} Н·м,  φ″ = M/I = ${sgn(M/I)} рад/с²\nφ″ з інтегратора = ${sgn(S.dwdt)} рад/с²\nω₀² = mgl/I = ${fmt(S.m*S.g*S.s/I,3)} с⁻²   (10.31)\nT виміряне = ${T===null?"…":fmt(T,4)} с\nT = 2π√(I/mgl) = ${fmt(Tf,4)} с   (10.32)   (від φ₀=${fmt(S.phi0/DEG,0)}°: ≈ +${fmt(100*S.phi0*S.phi0/16,2)} %)`; }
+});
+
+/* ---------- step 2: Гюйгенс–Штейнер ---------- */
+addStep({
+  title:"2. Теорема Гюйгенса — Штейнера: I = I₀ + ml²",
+  html:`<p>Момент інерції I в (10.32) береться відносно осі через точку підвісу O. За <b>теоремою Гюйгенса — Штейнера</b> I = I₀ + ml² (10.33 і формула перед нею), де I₀ — момент інерції відносно паралельної осі через центр мас. Тому період залежить від того, де підвісити тіло: чим більша відстань l, тим більший доданок ml².</p>
+  <p>Тягни l: стовпчики показують I, I₀ і ml²; точки на графіку — I, <b>порахований сумою по точках тіла</b>, лінія — I₀ + ml². Знизу — період із (10.32) проти виміряного.</p>
+  <p class="ref">т. 1, § 10.5, с. 221, (10.32), теорема Гюйгенса — Штейнера</p>
+  <p class="add">Наше, не з книги: формули I₀ для стрижня (ml²/12 для довжини 1 м), диска (mR²/2), обруча (mR²) — стандартні, у цьому параграфі їх немає; показано лише для порівняння з сумою по точках.</p>`,
+  f:`<div><i>I</i> = <i>I</i><sub>0</sub> + <i>ml</i>² &nbsp;(Гюйгенс — Штейнер)</div><div><i>T</i> = 2π√(<i>I</i>/(<i>mgl</i>)) &nbsp;(10.32)</div><div><i>I</i><sub>0</sub> = <i>m</i>·1/12, ½<i>R</i>², <i>R</i>² <small>(наше)</small></div>`,
+  n:`I₀ — відносно паралельної осі через центр мас (с. 221).`,
+  ctl:[BSEL,lsl,sl("m, кг","m",.1,5,.1),sl("g, м/с²","g",1,25,.01)],
+  init(){ S.body=0; S.s=.4; S.phi0=8*DEG; S.g=9.81; S.m=1; runP(); }, reset(){ runP(); }, step:stepP, sample:sampleP,
+  draw(sc,pl){ const th=S.o.th, g=hang(sc,sc.x+sc.w/2+50,th,S.s); eq(g,S.s+.7); txt("O",g.x-12,g.y0-4,C.fg,"center"); txt("C",g.C[0]+12,g.C[1]-8,C.neg,"center");
+    const Iu=S.I, ml2=S.s*S.s, Imax=bd().I0+1.6*1.6, bh=Math.max(90,sc.h-130), bx=sc.x+26, by=sc.y+sc.h-40;
+    [["I",Iu,C.fg],["I₀",S.I0,C.pos],["ml²",ml2,C.acc]].forEach(([n,v,c],k)=>{ const h=v/Imax*bh; ctx.fillStyle=c; ctx.globalAlpha=.8; ctx.fillRect(bx+k*38,by-h,28,h); ctx.globalAlpha=1; txt(n,bx+k*38+14,by+12,c,"center"); });
+    frame(pl,"I(l) на 1 кг: точки — Σ mᵢrᵢ², лінія — I₀ + ml²"); const P=mkPlot(pl,0,1.6,0,Imax); axes(P,[[0,"0"],[.4,"0.4"],[.8,"0.8"],[1.2,"1.2"],[1.6,"1.6"]],[[0,"0"],[1,"1"],[2,"2"]],"l, м",""); clipP(P,true);
+    const A=[],Bq=[]; for (let l=0;l<=1.6001;l+=.04){ A.push([l,S.I0+l*l]); Bq.push([l,l*l]); } poly(P,Bq,C.acc,1.2,[5,4]); poly(P,A,C.fg,2); for (let l=.1;l<=1.6;l+=.1) dot(P.X(l),P.Y(Ipiv(bd(),l)),C.grn,3.5);
+    ctx.strokeStyle=C.pos; ctx.setLineDash([4,3]); ctx.beginPath(); ctx.moveTo(P.X(0),P.Y(S.I0)); ctx.lineTo(P.X(1.6),P.Y(S.I0)); ctx.stroke(); ctx.setLineDash([]); dot(P.X(S.s),P.Y(S.I),C.neg,5); clipP(P,false);
+    txt("— I₀+ml²",pl.x+pl.w-8,pl.y+15,C.fg,"right"); txt("— ml²",pl.x+pl.w-8,pl.y+29,C.acc,"right"); txt("— I₀",pl.x+pl.w-8,pl.y+43,C.pos,"right"); txt("● сума по точках",pl.x+pl.w-8,pl.y+57,C.grn,"right"); },
+  live(){ const m=S.m, T=S.o.period(), T33=TAU*Math.sqrt((S.I0+S.s*S.s)/(S.g*S.s)), an=bi().I0an;
+    return `I  (відносно O, сума) = ${fmt(m*S.I,5)} кг·м²\nI₀ (відносно C, сума)  = ${fmt(m*S.I0,5)} кг·м²\nml² = ${fmt(m*S.s*S.s,5)} кг·м²\nI₀ + ml² = ${fmt(m*(S.I0+S.s*S.s),5)},  різниця з I: ${(m*(S.I-S.I0-S.s*S.s)).toExponential(1)}\nI₀ за формулою (${bi().an}) = ${fmt(m*an,5)}  (${fmt(100*(S.I0-an)/an,3)} %)\nT з (10.32), I=I₀+ml² : ${fmt(T33,4)} с\nT виміряне (φ₀=${fmt(S.phi0/DEG,0)}°) : ${T===null?"…":fmt(T,4)} с`; }
+});
+
+/* ---------- step 3: спряжені точки ---------- */
+addStep({
+  title:"3. Центр коливань: точки O і O′ спряжені",
+  html:`<p>Відкладемо від O вздовж OC зведену довжину <b>L = I/(ml) = l + I₀/(ml)</b> (10.33). Кінець — точка <b>O′</b>, <b>центр коливань</b>. Якщо підвісити тіло в O′, його період не зміниться: нова зведена довжина L′ = L (10.34). Точки O і O′ <b>спряжені</b>; на цьому тримаються оборотні маятники для точного вимірювання g.</p>
+  <p>Ліворуч тіло висить на O, праворуч — на O′ (воно перевернуте). Обидва стартують з однаковим φ₀. На графіку T(l) обидві точки лежать на одній висоті.</p>
+  <p class="ref">т. 1, § 10.5, с. 221–222, (10.33), (10.34)</p>
+  <p class="add">Наше, не з книги: крива T(l) (формула (10.32) з I = I₀ + ml²), її мінімум при l = √(I₀/m) і T<sub>мін</sub> — з умови dT/dl = 0; добуток l·l′ = I₀/m з L − l = I₀/(ml). Для мінімуму потрібна похідна за параметром (на кшталт «нахилу» з помічника часткових похідних); окремого помічника не будуємо. Точки на кривій — виміряні інтегратором при φ₀ = 3°.</p>`,
+  f:`<div><i>L</i> = <i>I</i>/(<i>ml</i>) = <i>l</i> + <i>I</i><sub>0</sub>/(<i>ml</i>) &nbsp;(10.33)</div><div><i>L′</i> = <i>I′</i>/(<i>ml</i><sub>1</sub>) = <i>L</i> &nbsp;(10.34)</div><div><i>l</i><sub>1</sub> = <i>L</i> − <i>l</i> = <i>I</i><sub>0</sub>/(<i>ml</i>)</div><div><i>l</i>·<i>l</i><sub>1</sub> = <i>I</i><sub>0</sub>/<i>m</i> <small>(наше)</small></div>`,
+  n:`l₁ = L − l — відстань від C до O′ (с. 222).`,
+  ctl:[BSEL,lsl,slDeg("φ₀","phi0",1,10,.5),sl("g, м/с²","g",1,25,.01),{btn:"Поставити O у O′",fn:()=>{ if (S.lp<=1.6){ S.s=S.lp; cur.reset(); buildUI(); } }}],
+  init(){ S.body=0; S.s=.2; S.phi0=3*DEG; S.g=9.81; S.m=1; runP(); },
+  run2(){ S.sp=-S.I0/S.s; S.Ip=Ipiv(bd(),S.sp); S.o2=new Osc(qOf(S.sp),S.phi0,0); }, reset(){ runP(); }, step:stepP, sample:sampleP,
+  draw(sc,pl){ const g1=hang(sc,sc.x+sc.w*.3,S.o.th,S.s), g2=hang(sc,sc.x+sc.w*.72,S.o2.th,S.sp); eq(g1,S.s+.7); eq(g2,Math.abs(S.sp)+.7);
+    txt("O",g1.x-12,g1.y0-4,C.fg,"center"); txt("O′",g2.x-14,g2.y0-4,C.pos,"center");
+    const [ox,oy]=g1.at(S.L); ctx.strokeStyle=C.pos; ctx.lineWidth=2; ctx.beginPath(); ctx.arc(ox,oy,6,0,7); ctx.stroke(); txt("O′",ox+14,oy,C.pos);
+    txt("T = "+(S.o.period()===null?"…":fmt(S.o.period(),4)+" с"),g1.x,sc.y+sc.h-6,C.acc,"center"); txt("T = "+(S.o2.period()===null?"…":fmt(S.o2.period(),4)+" с"),g2.x,sc.y+sc.h-6,C.acc,"center");
+    frame(pl,"T(l) за (10.32): точки — виміряно"); const lo=.08,hi=2.1,Tm=Tl(lo,S.g)*1.05, P=mkPlot(pl,0,hi,0,Tm); axes(P,[[0,"0"],[.5,".5"],[1,"1"],[1.5,"1.5"],[2,"2"]],[[0,"0"],[1,"1"],[2,"2"]],"l, м","T, с"); clipP(P,true);
+    const A=[]; for (let l=lo;l<=hi;l+=.02) A.push([l,Tl(l,S.g)]); poly(P,A,C.acc,2); for (const [l,t] of Tdots()) dot(P.X(l),P.Y(t),C.grn,3.5);
+    const lm=Math.sqrt(S.I0); ctx.strokeStyle="rgba(255,255,255,.25)"; ctx.setLineDash([4,3]); ctx.beginPath(); ctx.moveTo(P.X(lm),P.Y(0)); ctx.lineTo(P.X(lm),P.Y(Tm)); ctx.stroke();
+    const T1=Tl(S.s,S.g); ctx.beginPath(); ctx.moveTo(P.X(0),P.Y(T1)); ctx.lineTo(P.X(hi),P.Y(T1)); ctx.stroke(); ctx.setLineDash([]); dot(P.X(S.s),P.Y(T1),C.fg,5); dot(P.X(Math.abs(S.sp)),P.Y(Tl(Math.abs(S.sp),S.g)),C.pos,5); clipP(P,false);
+    txt("● O",pl.x+pl.w-8,pl.y+15,C.fg,"right"); txt("● O′",pl.x+pl.w-8,pl.y+29,C.pos,"right"); txt("┆ l = √(I₀/m)",pl.x+pl.w-8,pl.y+43,C.dim,"right"); },
+  live(){ const T1=S.o.period(), T2=S.o2.period(), L2=S.Ip/Math.abs(S.sp), lm=Math.sqrt(S.I0);
+    return `l = ${fmt(S.s,3)} м,  I₀/(ml) = l₁ = ${fmt(S.lp,3)} м  (відстань CO′)\nL = I/(ml) = ${fmt(S.L,4)} м,   l + l₁ = ${fmt(S.s+S.lp,4)} м\nL′ = I′/(ml₁) = ${fmt(L2,4)} м   (10.34: L′ = L)\nT(O) = ${T1===null?"…":fmt(T1,5)} с,  T(O′) = ${T2===null?"…":fmt(T2,5)} с\n${T1!==null&&T2!==null?"різниця T(O) − T(O′) = "+(T1-T2).toExponential(1)+" с":""}\nмінімум T: l = √(I₀/m) = ${fmt(lm,3)} м, T = ${fmt(Tl(lm,S.g),4)} с (наше)`; }
+});
+
+/* ---------- step 4: зведена довжина ---------- */
+addStep({
+  title:"4. Зведена довжина: ідеальний маятник L коливається в такт",
+  html:`<p>Математичний маятник матиме такий самий період, як фізичний, якщо його довжина дорівнює <b>зведеній довжині L = I/(ml)</b>. Тут з тієї самої точки O висять фізичний маятник (тіло) і ідеальний — нитка довжини L з точкою-кулькою. Їхній кінець збігається з центром коливань O′. Обидва стартують однаково — і кут φ(t) в обох однаковий.</p>
+  <p>Кнопка перемикає довжину ідеального на <b>l</b> (відстань до центра мас): тоді L > l, період ідеального менший, і він випереджає.</p>
+  <p class="ref">т. 1, § 10.5, с. 221, (10.28), (10.32), (10.33): L > l</p>
+  <p class="add">Наше, не з книги: порівняння φ(t) двох маятників навіть при великому φ₀ — збігається тому, що обидва підпорядковуються φ″ = −q sin φ з однаковим q = mgl/I = g/L; книга порівнює лише періоди малих коливань.</p>`,
+  f:`<div><i>L</i> = <i>I</i>/(<i>ml</i>) &nbsp;(10.33)</div><div><i>T</i> = 2π√(<i>I</i>/(<i>mgl</i>)) = 2π√(<i>L</i>/<i>g</i>)</div><div><i>L</i> = <i>l</i> + <i>I</i><sub>0</sub>/(<i>ml</i>) &gt; <i>l</i></div>`,
+  n:`T фізичного (10.32) = T математичного довжини L (10.28).`,
+  ctl:[BSEL,lsl,slDeg("φ₀","phi0",1,150,1),{btn:()=>S.mode?"ідеальний: довжина l":"ідеальний: довжина L",fn:()=>{ S.mode=1-S.mode; cur.reset(); }}],
+  init(){ S.body=0; S.s=.2; S.phi0=20*DEG; S.g=9.81; S.m=1; S.mode=0; runP(); },
+  run2(){ S.len=S.mode?S.s:S.L; S.o3=new Osc(S.g/S.len,S.phi0,0); },
+  reset(){ runP(); }, step:stepP, sample:sampleP,
+  draw(sc,pl){ const x=sc.x+sc.w/2, g=hang(sc,x,S.o.th,S.s); eq(g,S.L+.3); const [bx,by]=g.at(S.len);
+    ctx.save(); ctx.translate(0,0); const gp=[g.x,g.y0], th=S.o3.th; const ibx=gp[0]+S.len*g.px*Math.sin(th), iby=gp[1]+S.len*g.px*Math.cos(th);
+    ctx.strokeStyle=C.neg; ctx.lineWidth=1.5; ctx.beginPath(); ctx.moveTo(gp[0],gp[1]); ctx.lineTo(ibx,iby); ctx.stroke(); ctx.fillStyle=C.neg; ctx.beginPath(); ctx.arc(ibx,iby,7,0,7); ctx.fill(); ctx.restore();
+    const [ox,oy]=g.at(S.L); ctx.strokeStyle=C.pos; ctx.lineWidth=2; ctx.beginPath(); ctx.arc(ox,oy,10,0,7); ctx.stroke(); txt("O′",ox+16,oy,C.pos); txt("O",g.x-12,g.y0-4,C.fg,"center");
+    txt("● тіло (10.29)",sc.x+14,sc.y+16,C.pos); txt("● ідеальний, довжина "+(S.mode?"l":"L")+" = "+fmt(S.len,3)+" м",sc.x+14,sc.y+32,C.neg);
+    trace(S.tr,pl,"φ(t)",3*S.T0,Math.max(S.phi0,2*DEG)*1.15,["фізичний","ідеальний"],[C.pos,C.neg],S.o.cross); },
+  live(){ const o=S.o, T1=o.period(), T2=S.o3.period(), Tf=TAU*Math.sqrt(S.L/S.g);
+    return `l = ${fmt(S.s,3)} м,  I₀/(ml) = ${fmt(S.lp,4)} м\nL = I/(ml) = ${fmt(S.L,4)} м,  L − l = ${fmt(S.L-S.s,4)} м   (L > l ✓)\nT фізичного = ${T1===null?"…":fmt(T1,4)} с,  T ідеального = ${T2===null?"…":fmt(T2,4)} с\n2π√(L/g) = ${fmt(Tf,4)} с;  2π√(l/g) = ${fmt(TAU*Math.sqrt(S.s/S.g),4)} с\nmax |φ_фіз − φ_ідеал| = ${S.maxd.toExponential(1)} рад`; }
+});
+
+resize(); go((parseInt(location.hash.slice(1))||1)-1); requestAnimationFrame(loop);
+</script>
+</body>
+</html>

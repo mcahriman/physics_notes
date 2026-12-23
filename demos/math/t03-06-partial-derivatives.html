@@ -1,0 +1,278 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Часткові похідні й повний диференціал</title>
+<style>
+  :root { --bg:#1c1c1c; --fg:#e8e6df; --pos:#58c4dd; --neg:#fc6255; --acc:#ffd166; --dim:#8a8a85; --grn:#7bd88f; }
+  * { box-sizing:border-box; }
+  html,body { margin:0; height:100%; background:var(--bg); color:var(--fg); font:14px/1.45 system-ui,sans-serif; }
+  body { display:flex; flex-direction:column; }
+  #top { padding:6px 12px; color:var(--dim); font-size:12px; border-bottom:1px solid #333; }
+  #top a { color:var(--pos); }
+  #views { position:relative; flex:1; min-height:160px; touch-action:none; cursor:crosshair; }
+  canvas { position:absolute; inset:0; width:100%; height:100%; }
+  .panel { background:rgba(28,28,28,.95); border:1px solid #444; border-radius:10px; }
+  #card { margin:0 10px; padding:10px 14px; max-height:46vh; overflow:auto; }
+  #card h2 { margin:0 0 4px; font-size:17px; color:var(--acc); cursor:pointer; }
+  #card h2::after { content:" ▾"; color:var(--dim); font-size:13px; }
+  #card.collapsed h2::after { content:" ▸"; }
+  #card.collapsed #ctext { display:none; }
+  #card p { margin:4px 0; }
+  #card .ref { color:var(--dim); font-size:12px; }
+  #controls { display:flex; flex-wrap:wrap; gap:8px 14px; align-items:center; margin-top:8px; }
+  #controls label { display:flex; gap:6px; align-items:center; color:var(--dim); }
+  #controls input[type=range] { width:110px; accent-color:var(--pos); }
+  select { background:#2a2a2a; color:var(--fg); border:1px solid #444; border-radius:6px; padding:3px 6px; font:inherit; }
+  #live { margin-top:6px; font:13px ui-monospace,monospace; color:var(--acc); white-space:pre-line; }
+  button { background:#2a2a2a; color:var(--fg); border:1px solid #444; border-radius:6px; padding:4px 12px; font:inherit; cursor:pointer; white-space:nowrap; }
+  button:hover { border-color:var(--pos); }
+  #formulas { margin:6px 10px 0; padding:6px 12px; }
+  #formulas summary { cursor:pointer; font-weight:600; }
+  #formulas .f { font:15px/1.8 "STIX Two Math","Cambria Math",Georgia,serif; }
+  #formulas .f i { color:var(--pos); }
+  #formulas .n { color:var(--dim); font-size:12px; }
+  #nav { margin:6px auto 8px; display:flex; gap:10px; align-items:center; padding:5px 12px; }
+  #dots { display:flex; gap:7px; }
+  #dots span { width:10px; height:10px; border-radius:50%; background:#555; cursor:pointer; }
+  #dots span.on { background:var(--acc); }
+  #count { color:var(--dim); min-width:36px; text-align:center; }
+</style>
+</head>
+<body>
+<div id="top">Помічник до тем 3–6 (U, Q, A, перший закон, C<sub>V</sub>) · <a href="../molecular/first-law-3d.html">перший закон (демо)</a> · <a href="grad-div-rot.html">градієнт, div, rot (потребує цього)</a> · <a href="../index.html">усі демо</a></div>
+<div id="views"><canvas id="cv"></canvas></div>
+<details id="formulas" class="panel"><summary>Формули</summary><div class="f" id="fbody"></div><div class="n" id="fnote"></div></details>
+<div id="card" class="panel"><h2 id="ctitle"></h2><div id="ctext"></div><div id="controls"></div><div id="live"></div></div>
+<div id="nav" class="panel"><button id="prev">←</button><div id="dots"></div><span id="count"></span><button id="next">→</button></div>
+
+<script>
+"use strict";
+/* Everything is computed NUMERICALLY from the definition of the partial derivative:
+     φₓ ≈ [φ(x+Δ, y) − φ(x, y)] / Δ     (y held fixed),   φ_y likewise,
+   and compared with the derivative worked out by hand (the "analytic" column).
+   The picture is a map of φ(x, y) (colour = value) and, next to it, a slice of the surface. */
+const cv=document.getElementById("cv"), ctx=cv.getContext("2d"), views=document.getElementById("views");
+const $=id=>document.getElementById(id);
+let CW=0,CH=0,DPR=1;
+function resize(){ DPR=Math.min(devicePixelRatio||1,2); CW=views.clientWidth; CH=views.clientHeight; cv.width=CW*DPR; cv.height=CH*DPR; ctx.setTransform(DPR,0,0,DPR,0,0); draw(); }
+addEventListener("resize",resize);
+const sig=(v,n=5)=>Math.abs(v)<1e-12?"0":String(Number(v.toPrecision(n)));
+const R=8.314;
+
+/* ---------- functions: value, hand-derived partials, axes ---------- */
+const g2=(x,y,cx,cy,s)=>Math.exp(-((x-cx)**2+(y-cy)**2)/s);
+const FN={
+  hill:{name:"гора", sym:"φ", xn:"x", yn:"y", x0:-3,x1:3, y0:-2,y1:2, px:.6, py:.4,
+    f:(x,y)=>1.4*g2(x,y,.5,0,1.5),
+    fx:(x,y)=>1.4*g2(x,y,.5,0,1.5)*(-2*(x-.5)/1.5), fy:(x,y)=>1.4*g2(x,y,.5,0,1.5)*(-2*y/1.5),
+    fxy:(x,y)=>1.4*g2(x,y,.5,0,1.5)*(4*(x-.5)*y/2.25), unit:""},
+  saddle:{name:"сідло з перекосом", sym:"φ", xn:"x", yn:"y", x0:-3,x1:3, y0:-2,y1:2, px:1,py:.5,
+    f:(x,y)=>.3*(x*x-y*y)+.4*x*y, fx:(x,y)=>.6*x+.4*y, fy:(x,y)=>-.6*y+.4*x, fxy:()=>.4, unit:""},
+  wave:{name:"хвиля", sym:"φ", xn:"x", yn:"y", x0:-3,x1:3, y0:-2,y1:2, px:.4,py:.3,
+    f:(x,y)=>Math.sin(1.2*x)*Math.cos(1.2*y), fx:(x,y)=>1.2*Math.cos(1.2*x)*Math.cos(1.2*y),
+    fy:(x,y)=>-1.2*Math.sin(1.2*x)*Math.sin(1.2*y), fxy:(x,y)=>-1.44*Math.cos(1.2*x)*Math.sin(1.2*y), unit:""},
+  p:{name:"p(T, V) = νRT/V, ν = 1 моль", sym:"p", xn:"T", yn:"V", xu:"К", yu:"дм³", x0:100,x1:600, y0:10,y1:60, px:300,py:25, thermo:true,
+    f:(T,V)=>R*T/V, fx:(T,V)=>R/V, fy:(T,V)=>-R*T/V**2, fxy:(T,V)=>-R/V**2, unit:"кПа",
+    note:(T,V)=>"(∂p/∂T)_V = p/T: "+sig(R/V)+" = "+sig(R*T/V/T)+"\n(∂p/∂V)_T = −p/V: "+sig(-R*T/V**2)+" = "+sig(-(R*T/V)/V)},
+  Uid:{name:"U(T, V), ідеальний газ, i = 3", sym:"U", xn:"T", yn:"V", xu:"К", yu:"дм³", x0:100,x1:600, y0:10,y1:60, px:300,py:25, thermo:true,
+    f:(T,V)=>1.5*R*T, fx:()=>1.5*R, fy:()=>0, fxy:()=>0, unit:"Дж",
+    note:()=>"C_V = (∂U/∂T)_V = (i/2)νR = "+sig(1.5*R)+" Дж/К  (i = 3)\n(∂U/∂V)_T = 0: енергія ідеального газу не залежить від V"},
+  Uvdw:{name:"U(T, V), газ Ван-дер-Ваальса (a = 0,364 Па·м⁶/моль²)", sym:"U", xn:"T", yn:"V", xu:"К", yu:"дм³", x0:100,x1:600, y0:10,y1:60, px:300,py:25, thermo:true,
+    f:(T,V)=>1.5*R*T-364/V, fx:()=>1.5*R, fy:(T,V)=>364/V**2, fxy:()=>0, unit:"Дж",
+    note:(T,V)=>"C_V = (∂U/∂T)_V = "+sig(1.5*R)+" Дж/К\n(∂U/∂V)_T = a/V² = "+sig(364/V**2)+" Дж/дм³ ≠ 0: тут V має значення, тому індекс потрібен"},
+};
+const KEYS=Object.keys(FN);
+
+/* ---------- state ---------- */
+const S={step:0, fi:"hill", x:FN.hill.px, y:FN.hill.py, de:-1.0, ax:.6, ay:.4, sc:-1.3, fixed:"V", drag:false};
+const F=()=>FN[S.fi];
+const rngx=()=>F().x1-F().x0, rngy=()=>F().y1-F().y0;
+function setFn(k){ S.fi=k; S.x=FN[k].px; S.y=FN[k].py; heatCache=null; }
+
+/* ---------- finite differences ---------- */
+const fdx=(f,x,y,D)=>(f(x+D,y)-f(x,y))/D;
+const fdy=(f,x,y,D)=>(f(x,y+D)-f(x,y))/D;
+
+/* ---------- geometry ---------- */
+let MP={x:0,y:0,w:0,h:0}, GP={x:0,y:0,w:0,h:0};
+function layout(){ const wide=CW>=640, pad=10;
+  if (wide){ const mw=Math.floor((CW-3*pad)*.5); MP={x:pad,y:pad,w:mw,h:CH-2*pad}; GP={x:2*pad+mw,y:pad,w:CW-3*pad-mw,h:CH-2*pad}; }
+  else { const h=Math.floor((CH-3*pad)/2); MP={x:pad,y:pad,w:CW-2*pad,h:h}; GP={x:pad,y:2*pad+h,w:CW-2*pad,h:h}; } }
+const mX=x=>MP.x+(x-F().x0)/rngx()*MP.w, mY=y=>MP.y+MP.h-(y-F().y0)/rngy()*MP.h;
+const wX=px=>F().x0+(px-MP.x)/MP.w*rngx(), wY=py=>F().y0+(MP.y+MP.h-py)/MP.h*rngy();
+
+/* ---------- drawing helpers ---------- */
+function txt(t,x,y,col="#e8e6df",font="13px system-ui",al="left"){ ctx.font=font; ctx.fillStyle=col; ctx.textAlign=al; ctx.textBaseline="middle"; ctx.fillText(t,x,y); }
+function line(x0,y0,x1,y1,col,w=2,dash=[]){ ctx.strokeStyle=col; ctx.lineWidth=w; ctx.setLineDash(dash); ctx.beginPath(); ctx.moveTo(x0,y0); ctx.lineTo(x1,y1); ctx.stroke(); ctx.setLineDash([]); }
+function dot(x,y,r,col,ring){ ctx.beginPath(); ctx.arc(x,y,r,0,7); ctx.fillStyle=col; ctx.fill(); if (ring){ ctx.strokeStyle=ring; ctx.lineWidth=2; ctx.stroke(); } }
+function arrow(x0,y0,x1,y1,col,w=2,head=8){ const L=Math.hypot(x1-x0,y1-y0); if (L<2) return; const th=Math.atan2(y1-y0,x1-x0), hh=Math.min(head,L*.6);
+  line(x0,y0,x1-Math.cos(th)*hh*.6,y1-Math.sin(th)*hh*.6,col,w); ctx.fillStyle=col; ctx.beginPath(); ctx.moveTo(x1,y1);
+  ctx.lineTo(x1-hh*Math.cos(th-.45),y1-hh*Math.sin(th-.45)); ctx.lineTo(x1-hh*Math.cos(th+.45),y1-hh*Math.sin(th+.45)); ctx.closePath(); ctx.fill(); }
+function ramp(v){ const a=Math.min(1,Math.abs(v)), c=v>=0?[252,140,76]:[88,166,255]; return [28+(c[0]-28)*a,28+(c[1]-28)*a,30+(c[2]-30)*a]; }
+const NX=100, NY=75, off=document.createElement("canvas"); off.width=NX; off.height=NY; const octx=off.getContext("2d");
+let heatCache=null, VMIN=0, VMAX=1;
+function buildHeat(){ const f=F(), g=new Float32Array(NX*NY); VMIN=1e99; VMAX=-1e99;
+  for (let j=0;j<NY;j++) for (let i=0;i<NX;i++){ const v=f.f(f.x0+(i+.5)/NX*rngx(), f.y0+(j+.5)/NY*rngy()); g[j*NX+i]=v; VMIN=Math.min(VMIN,v); VMAX=Math.max(VMAX,v); }
+  const mid=(VMIN+VMAX)/2, half=Math.max(1e-12,(VMAX-VMIN)/2), im=octx.createImageData(NX,NY);
+  for (let j=0;j<NY;j++) for (let i=0;i<NX;i++){ const c=ramp((g[j*NX+i]-mid)/half), p=((NY-1-j)*NX+i)*4; im.data[p]=c[0]; im.data[p+1]=c[1]; im.data[p+2]=c[2]; im.data[p+3]=255; }
+  octx.putImageData(im,0,0); heatCache=true; }
+function drawMap(){ if (!heatCache) buildHeat(); const f=F();
+  ctx.imageSmoothingEnabled=true; ctx.drawImage(off,MP.x,MP.y,MP.w,MP.h); ctx.strokeStyle="#555"; ctx.lineWidth=1; ctx.strokeRect(MP.x+.5,MP.y+.5,MP.w,MP.h);
+  txt(f.xn+(f.xu?", "+f.xu:""),MP.x+MP.w-4,MP.y+MP.h-10,"#fff","12px system-ui","right");
+  txt(f.yn+(f.yu?", "+f.yu:""),MP.x+6,MP.y+10,"#fff","12px system-ui","left");
+  txt("колір = "+f.sym+" (синій — менше, помаранчевий — більше); клік/перетягування — вибрати точку",MP.x+6,MP.y+MP.h-10,"rgba(255,255,255,.7)","11px system-ui"); }
+
+/* ---------- graph helper: slice curve with secant + tangent ---------- */
+function sliceView(axis,D){
+  const f=F(), isx=axis==="x", t0=isx?f.x0:f.y0, t1=isx?f.x1:f.y1, tp=isx?S.x:S.y, fixedv=isx?S.y:S.x;
+  const val=t=>isx?f.f(t,fixedv):f.f(fixedv,t), slope=isx?f.fx(S.x,S.y):f.fy(S.x,S.y);
+  let lo=1e99,hi=-1e99; for (let i=0;i<=120;i++){ const v=val(t0+(t1-t0)*i/120); lo=Math.min(lo,v); hi=Math.max(hi,v); }
+  if (hi-lo<1e-9){ lo-=1; hi+=1; } const pd=(hi-lo)*.12; lo-=pd; hi+=pd;
+  const L=GP.x+44, T=GP.y+24, W=GP.w-58, H=GP.h-60;
+  const X=t=>L+(t-t0)/(t1-t0)*W, Y=v=>T+H-(v-lo)/(hi-lo)*H;
+  ctx.fillStyle="rgba(24,24,24,.9)"; ctx.fillRect(GP.x,GP.y,GP.w,GP.h); ctx.strokeStyle="#444"; ctx.strokeRect(GP.x+.5,GP.y+.5,GP.w,GP.h);
+  ctx.save(); ctx.beginPath(); ctx.rect(L,T,W,H); ctx.clip();
+  ctx.strokeStyle=ctx.fillStyle="#58c4dd"; ctx.lineWidth=2.4; ctx.beginPath(); for (let i=0;i<=160;i++){ const t=t0+(t1-t0)*i/160, v=val(t); i?ctx.lineTo(X(t),Y(v)):ctx.moveTo(X(t),Y(v)); } ctx.stroke();
+  const v0=val(tp), vD=val(tp+D);
+  // tangent (analytic slope), long
+  line(X(t0),Y(v0+slope*(t0-tp)),X(t1),Y(v0+slope*(t1-tp)),"#7bd88f",1.8,[6,4]);
+  // secant through the two points
+  const sl=(vD-v0)/D; line(X(t0),Y(v0+sl*(t0-tp)),X(t1),Y(v0+sl*(t1-tp)),"#ffd166",1.8);
+  ctx.restore();
+  dot(X(tp),Y(v0),5,"#fff","#fc6255"); dot(X(tp+D),Y(vD),4,"#ffd166");
+  line(X(tp),Y(v0),X(tp+D),Y(v0),"#ffd166",1,[3,3]); line(X(tp+D),Y(v0),X(tp+D),Y(vD),"#ffd166",1,[3,3]);
+  ctx.strokeStyle="#666"; ctx.lineWidth=1; ctx.strokeRect(L+.5,T+.5,W,H);
+  const nm=isx?f.xn:f.yn, fx_=isx?f.yn:f.xn, fv=sig(fixedv,4);
+  txt("переріз: "+f.sym+" як функція "+nm+", "+fx_+" = "+fv+" зафіксовано",GP.x+10,GP.y+12,"#e8e6df","12px system-ui");
+  txt(nm+(isx?(f.xu?", "+f.xu:""):(f.yu?", "+f.yu:"")),L+W,T+H+14,"#aaa","11px system-ui","right");
+  txt(sig(t0,3),L,T+H+14,"#888","11px system-ui"); txt(sig(lo+pd,3),L-4,T+H,"#888","11px system-ui","right"); txt(sig(hi-pd,3),L-4,T,"#888","11px system-ui","right");
+  txt("жовта — січна (різниця Δ), зелена — дотична (границя Δ→0)",GP.x+10,GP.y+GP.h-12,"#aaa","11px system-ui");
+  return {slope, sl, v0, vD, nm, fx_, fixedv};
+}
+
+/* ---------- steps ---------- */
+const STEPS=[
+ { title:"1. ∂φ/∂x — нахил уздовж x, коли y не рухається",
+   text:`<p>Функція двох змінних φ(x, y) — це поверхня. Часткова похідна за x: <b>зупиняємо y</b> (беремо один переріз, лінія на карті), і далі звичайна похідна по x — нахил цього перерізу.</p>
+   <p>Тягніть Δ до нуля: нахил січної (жовта) стає нахилом дотичної (зелена). Це і є означення.</p><p class="ref">У книзі ∂ потрібне для C_V (т. 1, § 16.2, 16.5) і градієнта (т. 2, § 1.8).</p>`,
+   F:[ "∂φ/∂x = lim<sub>Δ→0</sub> [ φ(x+Δ, y) − φ(x, y) ] / Δ" ], N:"y в обчисленні не змінюється — тому «часткова». Символ ∂ замість d нагадує про це.",
+   controls:["fn","pt","de"], axis:"x" },
+ { title:"2. ∂φ/∂y — те саме для іншої змінної",
+   text:`<p>Тепер зупиняємо <b>x</b> і рухаємося по y. Поверхня та сама, переріз інший, нахил інший. У довільній точці дві часткові похідні не мають нічого спільного одна з одною.</p>
+   <p>Перевірте на «горі»: на вершині обидва нахили нуль; збоку вони різні.</p>`,
+   F:[ "∂φ/∂y = lim<sub>Δ→0</sub> [ φ(x, y+Δ) − φ(x, y) ] / Δ" ], N:"Градієнт ∇φ = (∂φ/∂x, ∂φ/∂y): саме ці два числа ви рахуватимете в grad-div-rot.html.",
+   controls:["fn","pt","de"], axis:"y" },
+ { title:"3. Повний диференціал: дві зміни разом",
+   text:`<p>Якщо рухаються обидві змінні, зміна φ — це сума двох вкладів: «скільки дає крок по x» плюс «скільки дає крок по y».</p>
+   <p>Точна зміна Δφ (рахуємо φ у новій точці) майже збігається з φₓdx + φ_ydy. Зменшуйте масштаб кроку: похибка падає <b>швидше</b>, ніж сам крок — приблизно як квадрат кроку.</p>`,
+   F:[ "dφ = (∂φ/∂x) dx + (∂φ/∂y) dy" ], N:"У термодинаміці так розкладають dU = (∂U/∂T)<sub>V</sub> dT + (∂U/∂V)<sub>T</sub> dV (тема 6).",
+   controls:["fn","pt","dxy"], axis:null, view:"total" },
+ { title:"4. Мішані похідні: порядок не важливий",
+   text:`<p>Можна взяти ∂/∂y від ∂φ/∂x і навпаки. Для гладких функцій результат один і той самий. Чисельно: чотири значення φ у кутах маленького прямокутника h × h.</p>
+   <p>Це «мотор» співвідношень Максвелла у термодинаміці: щоб показати, що dU — повний диференціал, достатньо перевірити рівність мішаних похідних.</p>`,
+   F:[ "∂²φ/∂y∂x = ∂²φ/∂x∂y ≈ [ φ(x+h,y+h) − φ(x+h,y) − φ(x,y+h) + φ(x,y) ] / h²" ], N:"Наприклад, у p = νRT/V: ∂/∂V(∂p/∂T) = ∂/∂T(∂p/∂V) = −νR/V².",
+   controls:["fn","pt","de"], axis:null, view:"mixed" },
+ { title:"5. Позначення (∂U/∂T)_V у термодинаміці",
+   text:`<p>У термодинаміці змінні мають імена (T, V, p) і функція може залежати від різних пар. Тому під дужкою пишуть, <b>що зафіксовано</b>: (∂U/∂T)<sub>V</sub> — переріз V = const.</p>
+   <p>Ідеальний газ: U = (i/2)νRT, V у формулу не входить, тож (∂U/∂V)<sub>T</sub> = 0. Газ Ван-дер-Ваальса: є поправка −aν²/V, тому (∂U/∂V)<sub>T</sub> ≠ 0 — зафіксоване V уже має значення.</p>
+   <p>Перемикайте, що зафіксовано, та функцію.</p><p class="ref">C<sub>V</sub> = (∂U/∂T)<sub>V</sub> — теплоємність, т. 1 § 16.2, § 16.5.</p>`,
+   F:[ "C<sub>V</sub> = (∂U/∂T)<sub>V</sub>", "dU = C<sub>V</sub> dT + (∂U/∂V)<sub>T</sub> dV" ], N:"Для ідеального газу друга складова зникає: dU = C_V dT.",
+   controls:["fnT","pt","fixed","de"], axis:"T" },
+];
+
+/* ---------- controls ---------- */
+function ctl(kind){
+  const f=F(), thermo=kind==="fnT";
+  if (kind==="fn"||kind==="fnT"){ const o=KEYS.filter(k=>kind==="fn"||FN[k].thermo).map(k=>`<option value="${k}"${k===S.fi?" selected":""}>${FN[k].name}</option>`).join("");
+    return `<label>функція <select data-k="fn">${o}</select></label>`; }
+  if (kind==="pt") return `<label>x <input type="range" data-k="x" min="${f.x0}" max="${f.x1}" step="${rngx()/400}" value="${S.x}"></label><label>y <input type="range" data-k="y" min="${f.y0}" max="${f.y1}" step="${rngy()/400}" value="${S.y}"></label>`;
+  if (kind==="de") return `<label>Δ (мала → границя) <input type="range" data-k="de" min="-4" max="-0.3" step="0.02" value="${S.de}"></label>`;
+  if (kind==="dxy") return `<label>dx <input type="range" data-k="ax" min="-1" max="1" step="0.01" value="${S.ax}"></label><label>dy <input type="range" data-k="ay" min="-1" max="1" step="0.01" value="${S.ay}"></label><label>масштаб <input type="range" data-k="sc" min="-3" max="-0.3" step="0.02" value="${S.sc}"></label>`;
+  if (kind==="fixed") return `<label>зафіксовано <select data-k="fixed"><option value="V"${S.fixed==="V"?" selected":""}>V (переріз по T)</option><option value="T"${S.fixed==="T"?" selected":""}>T (переріз по V)</option></select></label>`;
+  return "";
+}
+function buildStep(){
+  const st=STEPS[S.step];
+  if (st.controls.includes("fnT") && !F().thermo) setFn("Uid");
+  $("ctitle").textContent=st.title; $("ctext").innerHTML=st.text;
+  $("controls").innerHTML=st.controls.map(ctl).join("");
+  $("fbody").innerHTML=st.F.map(s=>"<div>"+s+"</div>").join(""); $("fnote").innerHTML=st.N||"";
+  $("count").textContent=(S.step+1)+" / "+STEPS.length;
+  [...$("dots").children].forEach((d,i)=>d.classList.toggle("on",i===S.step));
+  for (const el of $("controls").querySelectorAll("[data-k]")) el.addEventListener("input",ev=>{
+    const k=el.dataset.k, v=el.value;
+    if (k==="fn"){ setFn(v); buildStep(); draw(); return; }
+    if (k==="fixed") S.fixed=v; else S[k]=+v; draw(); });
+  layout(); draw();
+}
+
+/* ---------- drawing ---------- */
+function Dsize(){ return 10**S.de; }                 // Δ as a fraction of the range
+function draw(){
+  if (!CW) return; ctx.clearRect(0,0,CW,CH); layout(); const f=F(), st=STEPS[S.step]; let live="";
+  drawMap();
+  const px=mX(S.x), py=mY(S.y);
+  if (st.axis){
+    const axis=st.axis==="T"?(S.fixed==="V"?"x":"y"):st.axis, isx=axis==="x", D=Dsize()*(isx?rngx():rngy());
+    // slice line on the map
+    if (isx) line(MP.x,py,MP.x+MP.w,py,"rgba(255,255,255,.8)",1.6,[6,4]); else line(px,MP.y,px,MP.y+MP.h,"rgba(255,255,255,.8)",1.6,[6,4]);
+    const r=sliceView(axis,D); dot(px,py,6,"#fff","#fc6255");
+    const nameN=st.axis==="T"?(isx?`(∂${f.sym}/∂${f.xn})_${f.yn}`:`(∂${f.sym}/∂${f.yn})_${f.xn}`):(isx?"∂φ/∂x":"∂φ/∂y");
+    const unit=f.unit?" "+f.unit+"/"+(isx?f.xu||"":f.yu||""):"";
+    live=`Δ = ${sig(D,3)}   точка (${f.xn}, ${f.yn}) = (${sig(S.x,4)}, ${sig(S.y,4)})\nчисельно (січна)    ${nameN} ≈ ${sig(r.sl)}${unit}\nаналітично (дотична) ${nameN} = ${sig(r.slope)}\nрізниця ${sig(r.sl-r.slope,3)}  → зменшуйте Δ`;
+    if (st.axis==="T") live+="\n"+(f.note?f.note(S.x,S.y):"");
+  }
+  else if (st.view==="total"){
+    const sc=10**S.sc, dx=S.ax*sc*rngx(), dy=S.ay*sc*rngy();
+    const ex=S.x+dx, ey=S.y+dy;
+    const dtrue=f.f(ex,ey)-f.f(S.x,S.y), cx=f.fx(S.x,S.y)*dx, cy=f.fy(S.x,S.y)*dy, tot=cx+cy, err=dtrue-tot;
+    const qx=mX(ex), qy=mY(ey);
+    ctx.strokeStyle="rgba(255,255,255,.8)"; ctx.setLineDash([5,4]); ctx.lineWidth=1.5; ctx.strokeRect(Math.min(px,qx),Math.min(py,qy),Math.abs(qx-px),Math.abs(qy-py)); ctx.setLineDash([]);
+    arrow(px,py,qx,py,"#58c4dd",2.4); arrow(qx,py,qx,qy,"#7bd88f",2.4); dot(qx,qy,4.5,"#ffd166"); dot(px,py,6,"#fff","#fc6255");
+    // bars in the graph panel
+    ctx.fillStyle="rgba(24,24,24,.9)"; ctx.fillRect(GP.x,GP.y,GP.w,GP.h); ctx.strokeStyle="#444"; ctx.strokeRect(GP.x+.5,GP.y+.5,GP.w,GP.h);
+    const rows=[["φₓ·dx",cx,"#58c4dd"],["φ_y·dy",cy,"#7bd88f"],["φₓdx + φ_ydy",tot,"#ffd166"],["Δφ (точно)",dtrue,"#fc6255"],["похибка",err,"#c792ea"]];
+    const mx=Math.max(1e-12,...rows.slice(0,4).map(r=>Math.abs(r[1]))), bx=GP.x+GP.w*.55, bw=GP.w*.4, rh=Math.min(44,(GP.h-30)/rows.length);
+    txt("зміна "+f.sym+" при кроці (dx, dy)",GP.x+10,GP.y+14,"#e8e6df","12px system-ui");
+    line(bx,GP.y+26,bx,GP.y+26+rh*rows.length,"#666",1);
+    rows.forEach((r,i)=>{ const y=GP.y+30+i*rh, w=r[1]/mx*bw; ctx.fillStyle=r[2]; ctx.fillRect(Math.min(bx,bx+w),y,Math.max(2,Math.abs(w)),rh*.55); txt(r[0],GP.x+10,y+rh*.28,"#ccc","12px system-ui"); txt(sig(r[1],3),Math.max(bx,bx+w)+6,y+rh*.28,r[2],"11px ui-monospace,monospace"); });
+    txt("(фіолетова — похибка, у масштабі нижча на порядок)",GP.x+10,GP.y+GP.h-12,"#888","11px system-ui");
+    const d2=dx*dx/rngx()**2+dy*dy/rngy()**2;
+    live=`dx = ${sig(dx,3)}, dy = ${sig(dy,3)}\nφₓdx = ${sig(cx,4)}   φ_ydy = ${sig(cy,4)}   сума = ${sig(tot,5)}\nΔφ (точно) = ${sig(dtrue,5)}\nпохибка = ${sig(err,3)}    похибка/(крок)² = ${sig(err/Math.max(1e-30,d2),3)}  — стала при зменшенні масштабу ⇒ похибка ∝ крок²`;
+  }
+  else if (st.view==="mixed"){
+    const h=Dsize()*Math.min(rngx(),rngy()), P=[[S.x,S.y,"A"],[S.x+h,S.y,"B"],[S.x+h,S.y+h,"C"],[S.x,S.y+h,"D"]];
+    ctx.strokeStyle="#fff"; ctx.lineWidth=1.5; ctx.beginPath(); P.forEach((p,i)=>i?ctx.lineTo(mX(p[0]),mY(p[1])):ctx.moveTo(mX(p[0]),mY(p[1]))); ctx.closePath(); ctx.stroke();
+    P.forEach(p=>{ dot(mX(p[0]),mY(p[1]),4,"#ffd166"); txt(p[2],mX(p[0])+7,mY(p[1])-7,"#ffd166","12px system-ui"); });
+    const fA=f.f(P[0][0],P[0][1]), fB=f.f(P[1][0],P[1][1]), fC=f.f(P[2][0],P[2][1]), fD=f.f(P[3][0],P[3][1]);
+    // d/dy of (d/dx) and d/dx of (d/dy), as two nested differences
+    const gx=(x,y)=>(f.f(x+h,y)-f.f(x,y))/h, gy=(x,y)=>(f.f(x,y+h)-f.f(x,y))/h;
+    const fyx=(gx(S.x,S.y+h)-gx(S.x,S.y))/h, fxy=(gy(S.x+h,S.y)-gy(S.x,S.y))/h, an=f.fxy(S.x,S.y);
+    ctx.fillStyle="rgba(24,24,24,.9)"; ctx.fillRect(GP.x,GP.y,GP.w,GP.h); ctx.strokeStyle="#444"; ctx.strokeRect(GP.x+.5,GP.y+.5,GP.w,GP.h);
+    txt("значення "+f.sym+" у кутах прямокутника h × h",GP.x+10,GP.y+14,"#e8e6df","12px system-ui");
+    const y0=GP.y+44, lh=30; [["D",fD,"C",fC],["A",fA,"B",fB]].forEach((r,i)=>{ txt(r[0]+" = "+sig(r[1],5),GP.x+14,y0+i*lh*1.4,"#ffd166","13px ui-monospace,monospace"); txt(r[2]+" = "+sig(r[3],5),GP.x+GP.w*.5,y0+i*lh*1.4,"#ffd166","13px ui-monospace,monospace"); });
+    txt("(C − B − D + A) / h² = "+sig((fC-fB-fD+fA)/(h*h),5),GP.x+14,y0+lh*3.4,"#7bd88f","13px ui-monospace,monospace");
+    live=`h = ${sig(h,3)}\n∂/∂y(∂φ/∂x) ≈ ${sig(fyx)}\n∂/∂x(∂φ/∂y) ≈ ${sig(fxy)}\nаналітично ∂²φ/∂x∂y = ${sig(an)}\nрізниця двох порядків = ${sig(fyx-fxy,2)}: обидва порядки дають те саме`;
+  }
+  $("live").textContent=live;
+}
+
+/* ---------- interaction ---------- */
+function pick(ev){ const r=views.getBoundingClientRect(), px=ev.clientX-r.left, py=ev.clientY-r.top;
+  if (px<MP.x||px>MP.x+MP.w||py<MP.y||py>MP.y+MP.h) return false;
+  S.x=Math.max(F().x0,Math.min(F().x1,wX(px))); S.y=Math.max(F().y0,Math.min(F().y1,wY(py)));
+  for (const el of $("controls").querySelectorAll('[data-k="x"],[data-k="y"]')) el.value=S[el.dataset.k]; draw(); return true; }
+views.addEventListener("pointerdown",ev=>{ if (pick(ev)){ S.drag=true; views.setPointerCapture(ev.pointerId); } });
+views.addEventListener("pointermove",ev=>{ if (S.drag) pick(ev); });
+views.addEventListener("pointerup",()=>{ S.drag=false; });
+$("ctitle").addEventListener("click",()=>$("card").classList.toggle("collapsed"));
+$("prev").onclick=()=>{ S.step=(S.step+STEPS.length-1)%STEPS.length; buildStep(); };
+$("next").onclick=()=>{ S.step=(S.step+1)%STEPS.length; buildStep(); };
+STEPS.forEach((_,i)=>{ const d=document.createElement("span"); d.onclick=()=>{ S.step=i; buildStep(); }; $("dots").appendChild(d); });
+addEventListener("keydown",e=>{ if (e.target.tagName==="INPUT"||e.target.tagName==="SELECT") return; if (e.key==="ArrowRight") $("next").click(); if (e.key==="ArrowLeft") $("prev").click(); });
+buildStep(); resize();
+</script>
+</body>
+</html>
