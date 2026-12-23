@@ -145,3 +145,51 @@ Quick view: `grep "^## \[" wiki/log.md | tail -10`
 - Addendum: inertia tensor as a symmetric matrix (principal axes = eigenvectors), intermediate-axis theorem, Explorer 1, propeller gyroscopic torque, gimbals and control-moment gyroscopes.
 - Glossary «4. Механіка»: new group «Вільні осі, гіроскоп» (10 entries), both languages. Syllabus rows 24, 29–31 linked and ✅ (28 of 44 questions); index and CLAUDE.md scope updated.
 - Checks: translation-proofreader made 5 small fixes in wiki-uk/. glossary-validator: «карданів підвіс» → «кардановий підвіс» (the book's form, с. 106; also on both pages), added «центр карданового підвісу», precession entry now carries the book's definitions and symbols (с. 107–108), (4.11) ref → с. 90. Syllabus: the «головні осі» terminology row resolved (с. 91); rows 30–31 page ranges aligned with the page.
+
+## [2026-12-23] topic | Механіка: 26-28 Гравітаційне поле, 33 Космічні швидкості
+- New pages (en + uk): [26–28 Гравітаційне поле](topics/mechanics/26-28_Гравітаційне_поле.md) (§ 6.2–6.5, pp. 125–140) and [33 Космічні швидкості](topics/mechanics/33_Космічні_швидкості.md) (§ 6.6–6.7, pp. 141–147). (6.8)–(6.46) and Examples 6.3–6.6 checked against the scans.
+- Book errors flagged: p. 140 says grad φ points towards decreasing «напруженість» and equals its change per unit length (should be the potential); Example 6.3 neglects (R₁/r)³, which is not small, and drops a minus sign in (3); p. 145 cites (2.35) for Tsiolkovsky's formula; p. 146 names Apollo 9 as the Moon flight.
+- Glossary: groups «Гравітаційне поле» (10) and «Космічні швидкості» (6), both languages. Syllabus rows 26–28, 33 ✅ (32 of 44 questions); index, CLAUDE.md (incl. the card plan and workflow) updated.
+- User's plan for after mechanics: A7 quick-reference cards, one per topic, 8 per A4, built and checked one at a time.
+- Checks on 26-28 and 33: proofreader (3 uk fixes); glossary-validator: (6.8) is printed γmM/R² (not m₁m₂), (6.20) has scalar dS, § 6.2 runs to p. 129, the two cosmic-speed definitions now quoted verbatim, R ≈ 6,61R₃. Syllabus page ranges for Q27 (137–140) and Q33 (§ 6.6–6.7, 141–147) aligned; glossary EN for фінітний/інфінітний unified.
+
+## [2026-12-23] topic | Механіка: 32,35,36 Маятники
+- New page (en + uk): [32, 35, 36 Маятники](topics/mechanics/32,35,36_Маятники.md) (§ 10.4–10.5, pp. 219–223). (10.25)–(10.34), Examples 10.1–10.2 checked against the scans. Q36 shares the page (same wording as Q32).
+- Book slips flagged: (10.26) lacks the minus sign; p. 221 cites (10.13) for (10.12).
+- Glossary group «Маятники» (6), both languages; syllabus rows 32, 35, 36 ✅ (35 of 44 questions); index, CLAUDE.md updated.
+- Checks on 32,35,36: proofreader (3 uk style fixes); validator: no wrong formulas; wording and page refs aligned with the book (proportional to the angle, «теорема Гюйгенса — Штейнера», Example 10.1 pp. 222–223); glossary «вертальна сила» now quotes the definition from p. 213.
+
+## [2026-12-23] topic | Механіка: 34,39 Коливання: загальне, гармонічні
+- New page (en + uk): [34, 39 Коливання: загальне, гармонічні](topics/mechanics/34,39_Коливання_загальне_гармонічні.md) (§ 10.1–10.3, pp. 209–219; energy left to 42, the rotating vector to 37–38). (10.1)–(10.14), (10.22)–(10.24) checked against the scans. Slip flagged: ω₀t for ωt on p. 216.
+- Glossary group «Коливання, гармонічні коливання» (12), both languages; syllabus rows 34, 39 ✅ (37 of 44 questions); index, CLAUDE.md updated.
+- Checks on 34,39: proofreader (3 uk style fixes); validator: no wrong formulas; «не консервативна» written as in the book; glossary uses d²x/dt² (not dots) and names the oscillator by its book term.
+
+## [2026-12-23] topic | Механіка: 37-38 Складання коливань
+- New page (en + uk): [37–38 Складання коливань](topics/mechanics/37-38_Складання_коливань.md) (§ 10.3 vector diagram, § 10.6–10.7, pp. 215–216, 223–231). (10.35)–(10.55), Example 10.3 checked against the scans (OCR's «Приклад 19.3» is 10.3 on the scan).
+- Glossary group «Складання коливань» (6), both languages; syllabus rows 37, 38 ✅ (39 of 44 questions); index, CLAUDE.md updated.
+- Checks on 37-38: proofreader (3 uk fixes); validator: all formulas match incl. (10.47)–(10.52) and the clockwise rule; misprint sin(nφ₁/2) in Example 10.3 noted; glossary definitions added for модуляція, фігури Ліссажу, биття.
+
+## [2026-12-23] topic | Механіка: 40,43 Згасаючі коливання. Добротність
+- New page (en + uk): [40, 43 Згасаючі коливання. Добротність](topics/mechanics/40,43_Згасаючі_коливання_Добротність.md) (§ 10.8, pp. 231–235). (10.56)–(10.71) checked against the scans.
+- Book slips flagged: p. 232 cites (10.50) for (10.60); n = Q/(π lg e) is 0,733Q, printed 0,74Q.
+- Glossary group «Згасаючі коливання, добротність» (9), both languages; syllabus rows 40, 43 ✅ (41 of 44 questions); index, CLAUDE.md updated.
+- Checks on 40,43: proofreader (4 uk fixes); validator: (10.56) is printed as a scalar F_оп = −bv = −b dx/dt (now so in both pages and the glossary); «on average» moved to the addendum; tuning-fork arithmetic corrected (0,74Q gives 3,5 с, the book's 3,4 с matches 0,733Q); glossary term «закон зменшення амплітуди», full forms, n defined, relaxation time cross-referenced.
+
+## [2026-12-23] topic | Механіка: 41,44 Вимушені коливання. Резонанс
+- New page (en + uk): [41, 44 Вимушені коливання. Резонанс](topics/mechanics/41,44_Вимушені_коливання_Резонанс.md) (§ 10.9, pp. 235–241). (10.72)–(10.83) checked against the scans.
+- Book slips flagged: p. 238 «амплітуда (10.73)» for (10.79); p. 240 says the force at resonance acts like the restoring force (it is in phase with the velocity); Tacoma «36 Гц… 14 Гц» are per minute, and the bridge was a suspension bridge.
+- Glossary group «Вимушені коливання, резонанс» (8), both languages; syllabus rows 41, 44 ✅ (43 of 44 questions); index, CLAUDE.md updated.
+- Checks on 41,44: proofreader (1 uk style fix).
+
+## [2026-12-23] topic | Механіка: 42 Енергія коливань — mechanics complete
+- New page (en + uk): [42 Енергія коливань](topics/mechanics/42_Енергія_коливань.md) (§ 10.2 pp. 214–215, with the energy remarks of § 10.6–10.9). (10.15)–(10.21) checked against the scans.
+- Glossary group «Енергія коливань» (2), both languages; syllabus row 42 ✅. **All 44 questions on 22 pages are written and formula-checked**, en + uk. Index, CLAUDE.md updated.
+- Next (user's plan): A7 quick-reference cards, one per topic, checked one at a time; render an A4 sheet per 8 cards; rsync at each milestone.
+- Checks on 41,44: validator: formulas and quotes all match; book slip added (resonance from pushes needs their period, not frequency, to be a multiple of T₀); flutter-certification note corrected (flight tests to V_D, 1,15 V_D by analysis); glossary wording aligned with the book. Page 08 now links to 26–28.
+- Checks on 42: proofreader (1 uk fix); validator: formulas all match; (10.70) ref p. 235, equal-frequency condition for (10.55), negative work of the driving force, glossary terms as in the book; syllabus row 42 page ranges updated.
+
+## [2026-12-23] cards | Quick-reference cards started
+- New `Cards/` (preamble.tex, build.py, make.sh): A7 landscape cards, 8 per A4, built on orca like the book; per-card preview with a fit check. First card: mechanics/01-03 (in review).
+- [2026-12-23] cards | Sheet 1 done: mechanics 01-03, 04, 05,07, 06, 08, 09, 10-12, 13,22,25. Each card checked by a fact-check agent (against the scans) and a sanity-check agent (layout, physics, Ukrainian), fixes applied. Notable fixes: sketch geometry (a_n ⊥ v on 04; points on the curve on 01-03; parabola on 09), Cyrillic subscripts in math now in \text{} (13,22,25), (10.56)-style scalar/vector forms as printed, «Межі» in 06. Template: ragged-right, \warn line, legend without trailing «;», make.sh warns on missing characters. Cards/physics-cards.pdf = finished sheets.
+- Card checks on 18-19: «II закон Кеплера» is not in the book; removed from block [C] of the 18-19 page (en + uk), kept in the addendum.
+- [2026-12-23] cards | Sheet 2 done: mechanics 14-16, 17,20, 18-19, 21, 23, 24,29-31, 26-28, 32,35,36, each fact- and sanity-checked. Real fixes: precession arrow sense (24,29-31), L∥ω only about one principal axis, ball field "зовні" only (26-28), vector u direction in the reactive-motion balance (23), sketch geometry (14-16 perpendicular, 18-19 r0, 32,35,36 layer order). Wiki fixes found via cards: § 2.8 ends p. 56 (page 23, syllabus, en + uk); Kepler moved out of a book block (18-19).

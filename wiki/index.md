@@ -11,7 +11,7 @@ A study wiki for the general physics course: handwritten lecture notes built fro
 ## Syllabi (assignments)
 - [Електростатика + постійний струм](syllabi/electrostatics.md): 23 questions → topic pages, with status. 🟢 now
 - [МКР №2 Молекулярна фізика та термодинаміка](syllabi/mkr2-molecular.md): 30 questions → 23 pages, § and pages of т. 1 ч. II, terminology differences, study order. 🟢 written
-- [МКР №1 Механіка](syllabi/mechanics.md): 44 questions → 22 planned pages, § and pages of т. 1 ч. I (ch. 1–10), notes from the photo, terminology, page order. 🟡 14 of 22 pages written (questions 1–25, 29–31)
+- [МКР №1 Механіка](syllabi/mechanics.md): 44 questions → 22 planned pages, § and pages of т. 1 ч. I (ch. 1–10), notes from the photo, terminology, page order. ✅ all 22 pages written (questions 1–44)
 
 ## Topics, Електростатика (т. 2, розд. 1) — `topics/electrostatics/`
 - [01 Електричний заряд та його властивості](topics/electrostatics/01_Електричний_заряд.md): two kinds, quantization, invariance, conservation, ρ/σ/τ. ✅
@@ -55,14 +55,14 @@ A study wiki for the general physics course: handwritten lecture notes built fro
 - [21 Кутова швидкість і прискорення](topics/mechanics/21_Кутова_швидкість_і_прискорення.md): ω, ε, polar vs axial vectors, v = ωR, a_τ = εR, analogy table (1.21)–(1.36). ✅
 - [23 Реактивний рух](topics/mechanics/23_Реактивний_рух.md): Meshchersky (2.42), thrust, Tsiolkovsky; the two meanings of dm. ✅
 - [24, 29–31 Вільні осі. Гіроскоп](topics/mechanics/24,29-31_Вільні_осі_Гіроскоп.md): free rigid body (4.4)–(4.7), intrinsic angular momentum and the inertia tensor (4.8)–(4.13), principal axes (4.14), free axes and stability, gyroscope, gimbal, gyroscopic effect, precession (4.41), Example 4.5; misprints in (4.10) and (4.13). ✅
-- 26–28 Гравітаційне поле ⬜
-- 32, 35, 36 Маятники ⬜
-- 33 Космічні швидкості ⬜
-- 34, 39 Коливання: загальне, гармонічні ⬜
-- 37–38 Складання коливань ⬜
-- 40, 43 Згасаючі коливання. Добротність ⬜
-- 41, 44 Вимушені коливання. Резонанс ⬜
-- 42 Енергія коливань ⬜
+- [26–28 Гравітаційне поле](topics/mechanics/26-28_Гравітаційне_поле.md): law of gravitation (6.8)–(6.12), γ, inertial vs gravitational mass (6.13)–(6.14), field strength (6.15)–(6.18), Gauss (6.19)–(6.24), work and potential energy (6.25)–(6.31), potential, G = −grad φ (6.32)–(6.36); book error on p. 140 (grad φ), Example 6.3 approximation. ✅
+- [32, 35, 36 Маятники](topics/mechanics/32,35,36_Маятники.md): simple pendulum (10.25)–(10.28), physical pendulum (10.29)–(10.32), reduced length and centre of oscillation (10.33)–(10.34), torsion pendulum, the tunnel through the Earth (84 хв); question 36 = 32 for now. ✅
+- [33 Космічні швидкості](topics/mechanics/33_Космічні_швидкості.md): central field, effective U(r), finite/infinite motion (6.37)–(6.41), trajectories (6.42)–(6.43), v₁ (6.44)–(6.45), v₂ (6.46), third cosmic speed, geostationary orbit; slips on pp. 145–146. ✅
+- [34, 39 Коливання: загальне, гармонічні](topics/mechanics/34,39_Коливання_загальне_гармонічні.md): oscillations, linear systems, harmonic law (10.1)–(10.3), v, a, F = −kx (10.4)–(10.10), free and natural oscillations, spring pendulum (10.11)–(10.14), complex form, oscillator and phase plane (10.22)–(10.24), spectrum. ✅
+- [37–38 Складання коливань](topics/mechanics/37-38_Складання_коливань.md): rotating amplitude vector, same-direction addition (10.35)–(10.39), beats (10.40)–(10.43), Example 10.3, perpendicular oscillations (10.44)–(10.52), Lissajous figures, energy (10.53)–(10.55). ✅
+- [40, 43 Згасаючі коливання. Добротність](topics/mechanics/40,43_Згасаючі_коливання_Добротність.md): resistance F = −bv, equation (10.56)–(10.58), energy and amplitude decay (10.59)–(10.64), ω = √(ω₀² − β²) (10.65)–(10.67), aperiodic motion, decrement, δ, τ (10.68)–(10.69), quality factor (10.70)–(10.71). ✅
+- [41, 44 Вимушені коливання. Резонанс](topics/mechanics/41,44_Вимушені_коливання_Резонанс.md): driving force, equation (10.72)–(10.74), steady state A(ω), φ(ω) (10.75)–(10.81), resonance (10.82)–(10.83), resonance and phase curves, Q = A_рез/A₀, flutter, Tacoma, parametric resonance; Tacoma figures flagged. ✅
+- [42 Енергія коливань](topics/mechanics/42_Енергія_коливань.md): E = W + U, W and U at 2ω, E = kA²/2 (10.15)–(10.20), averages (10.21); where energy reappears in § 10.6–10.9. ✅
 
 ## Topics, Молекулярна фізика (т. 1, ч. II) — `topics/molecular/`
 All 30 МКР №2 questions on 23 pages, in study order. ✅ = formulas checked against the scan.
